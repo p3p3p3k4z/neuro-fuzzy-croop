@@ -123,6 +123,14 @@ class FoldModels:
     ga_ann_history: Optional[Dict] = None
 
 
+def _first_not_none(*values):
+    """Return the first non-None value (0.0 is a valid value)."""
+    for value in values:
+        if value is not None:
+            return value
+    return None
+
+
 def _set_seeds(seed: int) -> None:
     """Fija semillas para reproducibilidad total."""
     np.random.seed(seed)
@@ -150,6 +158,9 @@ def reconstruct_fold_models(
     ga_chromosome_b: Optional[Dict] = None,
     ga_ann_chromosome: Optional[Dict] = None,
     epochs_final: int = 30,
+    epochs_baseline: Optional[int] = None,
+    epochs_ann_final: Optional[int] = None,
+    epochs_anfis_final: Optional[int] = None,
 ) -> FoldModels:
     """Reconstruye todos los modelos de un fold de forma determinista.
     
@@ -158,11 +169,17 @@ def reconstruct_fold_models(
         seed: Semilla para reproducibilidad
         ga_chromosome_b: Cromosoma decodificado del GA para Sistema B (opcional)
         ga_ann_chromosome: Cromosoma del GA para ANN (opcional)
-        epochs_final: Épocas de reentrenamiento final (30 por defecto)
+        epochs_final: Épocas de reentrenamiento final (fallback común)
+        epochs_baseline: Épocas de MLP Base y ANFIS sin GA (por defecto epochs_final)
+        epochs_ann_final: Épocas del modelo final GA+ANN (por defecto epochs_final)
+        epochs_anfis_final: Épocas del modelo final GA+ANFIS (por defecto epochs_final)
     
     Returns:
         FoldModels con todos los modelos reconstruidos y validados
     """
+    epochs_baseline = epochs_final if epochs_baseline is None else int(epochs_baseline)
+    epochs_ann_final = epochs_final if epochs_ann_final is None else int(epochs_ann_final)
+    epochs_anfis_final = epochs_final if epochs_anfis_final is None else int(epochs_anfis_final)
     _set_seeds(seed)
     
     X_tr = fold_split.X_train
@@ -212,7 +229,7 @@ def reconstruct_fold_models(
     mlp_base = CropMLP(in_features=7, num_classes=num_classes)
     train_classifier(
         mlp_base, X_tr_s, y_tr, X_va_s, y_va,
-        epochs=epochs_final, batch_size=32, lr=1e-3, weight_decay=1e-4, seed=seed,
+        epochs=epochs_baseline, batch_size=32, lr=1e-3, weight_decay=1e-4, seed=seed,
     )
     models.mlp_base = mlp_base
 
@@ -231,10 +248,20 @@ def reconstruct_fold_models(
         activation = decoded_ann.get("activation", ga_ann_chromosome.get("activation")) or "leaky_relu"
         raw_bn = decoded_ann.get("use_batchnorm", ga_ann_chromosome.get("batchnorm"))
         use_bn = bool(raw_bn) if raw_bn is not None else True
-        raw_drop = decoded_ann.get("dropout_rate", ga_ann_chromosome.get("dropout"))
+        raw_drop = _first_not_none(
+            decoded_ann.get("dropout_rate_exact"),
+            decoded_ann.get("dropout_rate"),
+            ga_ann_chromosome.get("dropout"),
+        )
         dropout = float(raw_drop) if raw_drop is not None else 0.1
         lr_ann = float(
-            decoded_ann.get("learning_rate", decoded_ann.get("lr", ga_ann_chromosome.get("lr", 5e-3)))
+            _first_not_none(
+                decoded_ann.get("learning_rate_exact"),
+                decoded_ann.get("learning_rate"),
+                decoded_ann.get("lr"),
+                ga_ann_chromosome.get("lr"),
+                5e-3,
+            )
         )
 
         _set_seeds(seed)
@@ -244,7 +271,7 @@ def reconstruct_fold_models(
         )
         hist = train_classifier(
             ga_ann, X_tr_s, y_tr, X_va_s, y_va,
-            epochs=epochs_final,
+            epochs=epochs_ann_final,
             batch_size=32,
             lr=lr_ann,
             weight_decay=1e-4,
@@ -286,7 +313,7 @@ def reconstruct_fold_models(
     )
     hist_anfis = train_anfis(
         anfis_b, X_tr, y_tr, X_va, y_va,
-        epochs=epochs_final, batch_size=32, lr=0.01, weight_decay=1e-4, seed=seed,
+        epochs=epochs_baseline, batch_size=32, lr=0.01, weight_decay=1e-4, seed=seed,
     )
     models.anfis_b = anfis_b
     models.anfis_history = hist_anfis
@@ -328,7 +355,7 @@ def reconstruct_fold_models(
 
             hist_ga = train_anfis(
                 ga_anfis_b, X_tr, y_tr, X_va, y_va,
-                epochs=epochs_final,
+                epochs=epochs_anfis_final,
                 batch_size=int(hyper_ga["batch_size"]),
                 lr=float(hyper_ga["lr"]),
                 weight_decay=float(hyper_ga["weight_decay"]),
@@ -405,19 +432,28 @@ def validate_fidelity(models: FoldModels, historical_metrics: Dict) -> bool:
 def load_ga_chromosomes_from_checkpoint(tag: str = "final_standard") -> Dict:
     """Carga cromosomas GA persistidos desde checkpoint JSON.
     
-    Prioriza final_best_chromosomes.json para datos completos (centers, sigmas, mask)
-    y usa final_runs_{tag}.json para metadatos de runs.
+    Prioriza el archivo tag-scoped ``final_best_chromosomes_<tag>.json`` (con
+    fallback al legado ``final_best_chromosomes.json`` si el tag-scoped no
+    existe) para datos completos (centers, sigmas, mask), y usa
+    ``final_runs_<tag>.json`` para metadatos de runs.
     
     Args:
         tag: Etiqueta del checkpoint (ej. "final_standard", "full")
     
     Returns:
-        Diccionario con cromosomas decodificados por (fold, seed, system)
+        Diccionario con cromosomas decodificados por ``(fold, seed, system_key)``.
+        ``system_key`` es ``"A"``/``"B"``/``"C"`` para GA+ANFIS, ``"FIS:A"``/
+        ``"FIS:B"``/``"FIS:C"`` para GA+FIS y ``"ANN"`` para GA+ANN, de modo que
+        las familias no colisionen entre sí.
     """
     chromosomes = {}
     
-    # 1. Cargar final_best_chromosomes.json para datos completos del cromosoma
-    best_path = RESULTS_DIR / "final_best_chromosomes.json"
+    # 1. Cargar final_best_chromosomes_<tag>.json (fallback al nombre legado)
+    best_path = RESULTS_DIR / f"final_best_chromosomes_{tag}.json"
+    if not best_path.exists():
+        legacy_path = RESULTS_DIR / "final_best_chromosomes.json"
+        if legacy_path.exists():
+            best_path = legacy_path
     if best_path.exists():
         with open(best_path, "r") as f:
             best_data = json.load(f)
@@ -434,6 +470,10 @@ def load_ga_chromosomes_from_checkpoint(tag: str = "final_standard") -> Dict:
                     system = "B"
                     if "(" in mk and ")" in mk:
                         system = mk.split("(")[1].split(")")[0]
+                    if family == "GA+FIS":
+                        system = f"FIS:{system}"
+                    elif family == "GA+ANN":
+                        system = "ANN"
                     key = (fold, seed, system)
                     
                     decoded = info.get("decoded_hyperparameters", {})
@@ -441,9 +481,18 @@ def load_ga_chromosomes_from_checkpoint(tag: str = "final_standard") -> Dict:
                         decoded = {}
                     chromosomes[key] = {
                         "hyper": {
-                            "lr": decoded.get("learning_rate", decoded.get("lr", 0.01)),
-                            "batch_size": decoded.get("batch_size", 32),
-                            "weight_decay": decoded.get("weight_decay", 1e-4),
+                            "lr": _first_not_none(
+                                decoded.get("lr_exact"),
+                                decoded.get("learning_rate"),
+                                decoded.get("lr"),
+                                0.01,
+                            ),
+                            "batch_size": _first_not_none(decoded.get("batch_size"), 32),
+                            "weight_decay": _first_not_none(
+                                decoded.get("weight_decay_exact"),
+                                decoded.get("weight_decay"),
+                                1e-4,
+                            ),
                         },
                         "centers": info.get("centers"),
                         "sigmas": info.get("sigmas"),
@@ -472,6 +521,10 @@ def load_ga_chromosomes_from_checkpoint(tag: str = "final_standard") -> Dict:
                     system = run.get("system")
                     if system is None:
                         system = "ANN" if family == "GA+ANN" else "B"
+                    if family == "GA+FIS":
+                        system = f"FIS:{system}"
+                    elif family == "GA+ANN":
+                        system = "ANN"
                     key = (fold, seed, system)
                     
                     # Solo agregar si no existe ya (preferir best_chromosomes)
@@ -479,9 +532,18 @@ def load_ga_chromosomes_from_checkpoint(tag: str = "final_standard") -> Dict:
                         run_key = run.get("run_key", "")
                         chromosomes[key] = {
                             "hyper": {
-                                "lr": run.get("best_lr", run.get("learning_rate", 0.01)),
-                                "batch_size": run.get("best_batch_size", 32),
-                                "weight_decay": run.get("best_weight_decay", 1e-4),
+                                "lr": _first_not_none(
+                                    run.get("best_lr_exact"),
+                                    run.get("best_lr"),
+                                    run.get("learning_rate"),
+                                    0.01,
+                                ),
+                                "batch_size": _first_not_none(run.get("best_batch_size"), 32),
+                                "weight_decay": _first_not_none(
+                                    run.get("best_weight_decay_exact"),
+                                    run.get("best_weight_decay"),
+                                    1e-4,
+                                ),
                             },
                             "centers": run.get("best_centers", run.get("centers")),
                             "sigmas": run.get("best_sigmas", run.get("sigmas")),
@@ -497,6 +559,10 @@ def load_ga_chromosomes_from_checkpoint(tag: str = "final_standard") -> Dict:
                                 "use_batchnorm": run.get("use_batchnorm"),
                                 "dropout_rate": run.get("dropout_rate"),
                                 "learning_rate": run.get("learning_rate", run.get("best_lr")),
+                                "dropout_rate_exact": run.get("dropout_rate_exact"),
+                                "learning_rate_exact": run.get("learning_rate_exact"),
+                                "lr_exact": run.get("best_lr_exact"),
+                                "weight_decay_exact": run.get("best_weight_decay_exact"),
                             },
                         }
     
@@ -581,8 +647,8 @@ def build_master_summary_table(
     master_path = RESULTS_DIR / f"final_master_summary_{tag}.csv"
     summary.to_csv(master_path, index=False)
     
-    # También actualizar final_summary_mean_std.csv si es tag principal
-    if tag in {"final_standard", "full"}:
+    # También actualizar final_summary_mean_std.csv solo para el tag legado principal
+    if tag == "final_standard":
         summary.to_csv(RESULTS_DIR / "final_summary_mean_std.csv", index=False)
     
     return summary

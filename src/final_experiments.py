@@ -96,6 +96,42 @@ PARETO_WEIGHTS = (
     (0.50, 0.35, 0.15),
 )
 
+LEGACY_ARTIFACT_TAG = "final_standard"
+
+
+def _configure_torch_threads() -> None:
+    """Keep CPU maths deterministic without oversubscribing small matrices."""
+    torch.set_num_threads(max(1, min(4, os.cpu_count() or 1)))
+    try:
+        torch.set_num_interop_threads(1)
+    except RuntimeError:
+        # PyTorch only allows setting interop threads once per process.
+        pass
+
+
+def _seed_before_model_init(seed: int) -> None:
+    """Seed RNG state before constructing trainable models.
+
+    ``train_classifier`` and ``train_anfis`` reseed at the start of training,
+    but the initial weights are drawn earlier during model construction.  By
+    seeding immediately before construction, a reconstructed model in the
+    audit matches a live run exactly.
+    """
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+
+
+def _scoped_path(path: Path, tag: str) -> Path:
+    """Append the tag to artifact filenames to avoid clobbering legacy runs.
+
+    The historical ``standard`` artifacts keep their unsuffixed filenames so
+    existing report/notebook references remain valid. Any other tag
+    (``full``, ``smoke_test``, ...) writes sibling files suffixed with the tag.
+    """
+    if tag == LEGACY_ARTIFACT_TAG:
+        return path
+    return path.with_name(f"{path.stem}_{tag}{path.suffix}")
+
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -354,6 +390,7 @@ def _run_key(
 
 def run_mlp_baseline(split: FoldSplit, seed: int, epochs: int = 30) -> Dict[str, object]:
     """Dense 64-32 MLP trained with the scaled inner Train/Validation split."""
+    _seed_before_model_init(seed)
     model = CropMLP(in_features=split.X_train_scaled.shape[1], num_classes=22)
     history = train_classifier(
         model,
@@ -513,6 +550,7 @@ def run_anfis_baseline(
 ) -> Dict[str, object]:
     """ANFIS trained with Adam but without evolutionary optimisation."""
     rules = rules or _prepare_rule_system(split, system, seed)
+    _seed_before_model_init(seed)
     model = ANFISNetwork(
         num_terms=rules["num_terms"],
         antecedent_terms=rules["antecedent_terms"],
@@ -730,6 +768,7 @@ def run_ga_ann(
 
     best_solution, best_fitness, _ = ga.best_solution()
     best_cfg = decode_ann_chromosome(best_solution)
+    _seed_before_model_init(seed)
     final_model = FlexibleANN(
         units=best_cfg["units"],
         activation=best_cfg["activation"],
@@ -775,6 +814,9 @@ def run_ga_ann(
             "use_batchnorm": int(best_cfg["use_batchnorm"]),
             "dropout_rate": round(float(best_cfg["dropout_rate"]), 4),
             "learning_rate": round(float(best_cfg["lr"]), 6),
+            # Full-precision values used to reconstruct the final model in the audit.
+            "dropout_rate_exact": float(best_cfg["dropout_rate"]),
+            "learning_rate_exact": float(best_cfg["lr"]),
             "best_fitness_val": round(float(best_fitness), 4),
             "ga_time_s": round(ga_time, 2),
             "cache_hit_rate": cache_hit_rate,
@@ -1249,6 +1291,9 @@ def run_ga_anfis(
             "best_lr": round(float(best_hyper["lr"]), 6),
             "best_batch_size": int(best_hyper["batch_size"]),
             "best_weight_decay": round(float(best_hyper["weight_decay"]), 7),
+            # Full-precision values used to reconstruct the final model in the audit.
+            "best_lr_exact": float(best_hyper["lr"]),
+            "best_weight_decay_exact": float(best_hyper["weight_decay"]),
             "best_fitness_val": round(float(best_fitness), 4),
             "ga_time_s": round(ga_time, 2),
             "cache_hit_rate": cache_hit_rate,
@@ -1394,7 +1439,7 @@ def run_avance2_coverage_case_study(
     # Match the thread budget of run_final_pipeline so the ANFIS training is
     # deterministic regardless of whether the function is called from the
     # notebook (before the pipeline) or from the CLI (inside it).
-    torch.set_num_threads(max(1, min(4, os.cpu_count() or 1)))
+    _configure_torch_threads()
 
     state_path = Path(state_path or RESULTS_DIR / "avance2_ga_state.npz")
     if not state_path.exists():
@@ -1566,7 +1611,7 @@ def run_final_pipeline(
 
     # Keep CPU maths deterministic and avoid thread oversubscription on small
     # matrices; the models are tiny compared to the thread start-up cost.
-    torch.set_num_threads(max(1, min(4, os.cpu_count() or 1)))
+    _configure_torch_threads()
 
     folds, le = make_stratified_folds(
         n_splits=config.n_splits, seed=config.split_seed, scale=True
@@ -2211,6 +2256,8 @@ def export_best_chromosomes(
                 "use_batchnorm": best.get("use_batchnorm"),
                 "dropout_rate": best.get("dropout_rate"),
                 "learning_rate": best.get("learning_rate"),
+                "dropout_rate_exact": best.get("dropout_rate_exact"),
+                "learning_rate_exact": best.get("learning_rate_exact"),
             }
         else:
             sys_name = str(best.get("system", ""))
@@ -2218,6 +2265,8 @@ def export_best_chromosomes(
                 "lr": best.get("best_lr"),
                 "batch_size": best.get("best_batch_size"),
                 "weight_decay": best.get("best_weight_decay"),
+                "lr_exact": best.get("best_lr_exact"),
+                "weight_decay_exact": best.get("best_weight_decay_exact"),
             }
             if "best_centers" in best:
                 entry["centers"] = best["best_centers"]
@@ -2505,6 +2554,8 @@ def build_artifacts(
         "ablation_fig": fig_dir / "final_rule_ablation_importance.png",
         "convergence_fig": fig_dir / "final_ga_convergence_multiseed.png",
     }
+    # Isolate every artifact by tag; the legacy final_standard keeps canonical names.
+    paths = {key: _scoped_path(path, tag) for key, path in paths.items()}
 
     # Tabla maestra aditiva: Accuracy verificada + columnas normalizadas (src/master_table.py)
     from src.master_table import enrich_by_fold, enrich_comparison, enrich_summary, verify_accuracy
@@ -2677,6 +2728,9 @@ def build_artifacts(
                 ga_chromosome_b=ga_b_chrom,
                 ga_ann_chromosome=ga_ann_chrom,
                 epochs_final=config.epochs_anfis_final,
+                epochs_baseline=config.epochs_baseline,
+                epochs_ann_final=config.epochs_ann_final,
+                epochs_anfis_final=config.epochs_anfis_final,
             )
 
             # Compuerta obligatoria de fidelidad histórica (F1 y Accuracy)
@@ -2798,9 +2852,9 @@ def build_artifacts(
                     "n_folds_evaluated": len(arr_list),
                 })
         perm_df = pd.DataFrame(perm_rows)
-        perm_path = RESULTS_DIR / "final_comparativa_permutation_importance.csv"
+        perm_path = _scoped_path(RESULTS_DIR / "final_comparativa_permutation_importance.csv", tag)
         perm_df.to_csv(perm_path, index=False)
-        perm_fig_path = FIGURES_DIR / "final_comparativa_permutation_importance.png"
+        perm_fig_path = _scoped_path(FIGURES_DIR / "final_comparativa_permutation_importance.png", tag)
         plot_unified_permutation_importance(perm_df, perm_fig_path)
 
         # ---- Exportar Módulo 3: Auditoría por cultivo, pares confundidos y casos frontera ----
@@ -2821,7 +2875,7 @@ def build_artifacts(
                     "n_folds_evaluated": len(rec["recall"]),
                 })
         audit_df = pd.DataFrame(audit_rows)
-        audit_path = RESULTS_DIR / "final_auditoria_aciertos_fallas_por_cultivo.csv"
+        audit_path = _scoped_path(RESULTS_DIR / "final_auditoria_aciertos_fallas_por_cultivo.csv", tag)
         audit_df.to_csv(audit_path, index=False)
 
         cm_ga_total = cm_accum["GA+ANFIS B"]
@@ -2843,17 +2897,17 @@ def build_artifacts(
             if confused_rows
             else pd.DataFrame(columns=["Cultivo_Real", "Cultivo_Predicho", "Conteo_Fallas", "Diagnostico_Agronomico"])
         )
-        confused_path = RESULTS_DIR / "final_pares_confundidos_test.csv"
+        confused_path = _scoped_path(RESULTS_DIR / "final_pares_confundidos_test.csv", tag)
         confused_df.to_csv(confused_path, index=False)
 
         inference_audits = audit_inference_cases(ref_models)
-        audit_cases_path = RESULTS_DIR / "final_casos_inferencia_auditados.json"
+        audit_cases_path = _scoped_path(RESULTS_DIR / "final_casos_inferencia_auditados.json", tag)
         audit_cases_path.write_text(
             json.dumps(inference_audits, indent=2, default=str, ensure_ascii=False),
             encoding="utf-8",
         )
 
-        aciertos_fig_path = FIGURES_DIR / "final_aciertos_por_cultivo_fis_vs_anfis.png"
+        aciertos_fig_path = _scoped_path(FIGURES_DIR / "final_aciertos_por_cultivo_fis_vs_anfis.png", tag)
         plot_unified_aciertos_por_cultivo(audit_df, aciertos_fig_path)
 
         # ---- Exportar Módulo 4: Umbrales físicos consolidados ----
@@ -2882,14 +2936,14 @@ def build_artifacts(
             agg_copy["n_folds_evaluated"] = len(df_list)
             all_thresholds.append(agg_copy)
         thresholds_all_df = pd.concat(all_thresholds, ignore_index=True)
-        thresholds_path = RESULTS_DIR / "final_umbrales_fisicos_sin_vs_con_ga.csv"
+        thresholds_path = _scoped_path(RESULTS_DIR / "final_umbrales_fisicos_sin_vs_con_ga.csv", tag)
         thresholds_all_df.to_csv(thresholds_path, index=False)
 
-        umbrales_fig_path = FIGURES_DIR / "final_umbrales_comparativos_top_variables.png"
+        umbrales_fig_path = _scoped_path(FIGURES_DIR / "final_umbrales_comparativos_top_variables.png", tag)
         plot_unified_thresholds_comparison(thresholds_agg_dfs, umbrales_fig_path)
 
         # ---- Exportar Módulo 5: Matriz de Confusión 22x22 y Falsas Alarmas ----
-        cm_fig_path = FIGURES_DIR / "final_anfis_pygad_confusion_matrix.png"
+        cm_fig_path = _scoped_path(FIGURES_DIR / "final_anfis_pygad_confusion_matrix.png", tag)
         n_eval_samples = int(cm_ga_total.sum())
         plot_unified_confusion_matrix(
             cm_ga_total,
@@ -2926,15 +2980,18 @@ def build_artifacts(
             .sort_values(["FP_mean", "FPR_pct"], ascending=[False, False])
             .reset_index(drop=True)
         )
-        false_alarm_path = RESULTS_DIR / "final_falsas_alarmas_por_cultivo.csv"
+        false_alarm_path = _scoped_path(RESULTS_DIR / "final_falsas_alarmas_por_cultivo.csv", tag)
         false_alarm_all.to_csv(false_alarm_path, index=False)
 
-        fa_fig_path = FIGURES_DIR / "final_falsas_alarmas_por_cultivo.png"
+        fa_fig_path = _scoped_path(FIGURES_DIR / "final_falsas_alarmas_por_cultivo.png", tag)
         plot_unified_false_alarms(false_alarm_all, fa_fig_path)
 
         # ---- Etapa 1 (disco local, NO mostrar en notebook): 66 figuras individuales por cultivo ----
         from src.final_crop_figures import generate_all_crop_figures
-        generate_all_crop_figures(ref_models, output_base=PROJECT_ROOT / "figures" / "por_cultivo")
+        crop_out_base = PROJECT_ROOT / "figures" / (
+            "por_cultivo" if tag == LEGACY_ARTIFACT_TAG else f"por_cultivo_{tag}"
+        )
+        generate_all_crop_figures(ref_models, output_base=crop_out_base)
 
         # Actualizar tabla maestra persistida por tag
         master_summary = build_master_summary_table(runs_df, tag=tag)
