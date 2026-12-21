@@ -1,0 +1,43 @@
+% ============================================================================
+% SECCIÓN 2: TRABAJOS RELACIONADOS
+% ============================================================================
+\section{Trabajos Relacionados}
+\label{sec:relacionado}
+
+\subsection{Recomendación de cultivos y modelos neuro-difusos}
+
+El \emph{Crop Recommendation Dataset}~\cite{cropdataset} se ha convertido en un
+banco de pruebas habitual para la recomendación agrícola: 2\,200 registros
+balanceados de veintidós cultivos con siete variables edafoclimáticas. Sobre él
+se han reportado clasificadores convencionales --desde regresión logística y
+árboles hasta Random Forest, SVM y redes neuronales-- con precisiones superiores
+al 99\,\% en particiones fija 80/20~\cite{cropdataset}, pero mayoritariamente en
+modelos de caja negra y protocolos de partición única que no controlan la
+variabilidad del muestreo.
+
+Los sistemas difusos aportan interpretabilidad intrínseca mediante reglas
+lingüísticas. En el dominio agrícola se han propuesto sistemas de recomendación
+con lógica difusa~\cite{fuzzy_crop_2020} y modelos neuro-difusos ANFIS para
+predicción de rendimiento y clasificación de cultivos. Jang~\cite{jang1993anfis}
+estableció la arquitectura ANFIS y su aprendizaje híbrido. Trabajos recientes
+combinan ANFIS con metaheurísticas --como un esquema ANFIS--SVM optimizado con el
+algoritmo Puma~\cite{anfis_svm_po}-- mejorando la precisión, pero sin explicitar
+por lo general el compromiso entre número de reglas, parámetros y explicabilidad
+que interesa a un agrónomo.
+
+\subsection{Optimización evolutiva y explicabilidad}
+
+Los algoritmos genéticos se han aplicado a la zonificación y optimización de
+cultivos, y los sistemas difusos evolutivos se han propuesto como herramientas de
+inteligencia artificial explicable~\cite{fernandez2019xai}. La biblioteca
+PyGAD~\cite{gad2024pygad} facilita implementar AG con optimización multiobjetivo,
+adecuada para ajustar conjuntamente parámetros y estructura de un sistema
+neuro-difuso. En cuanto a la explicabilidad, las técnicas post-hoc como
+SHAP~\cite{lundberg2017shap} atribuyen importancia a las variables de modelos de
+caja negra, pero no entregan reglas legibles; los sistemas difusos ofrecen, en
+cambio, explicabilidad \emph{ante-hoc}. Este trabajo articula ambas nociones y,
+a diferencia de los enfoques anteriores, integra los tres pilares de la
+computación flexible en un único sistema evaluado bajo K-Fold con aislamiento del
+conjunto de prueba, cuantificando el compromiso
+precisión--interpretabilidad--complejidad mediante un frente de Pareto y pruebas
+estadísticas.

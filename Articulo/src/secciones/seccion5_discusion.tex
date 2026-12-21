@@ -1,0 +1,94 @@
+% ============================================================================
+% SECCIÓN 5: DISCUSIÓN
+% ============================================================================
+\section{Discusión}
+\label{sec:discusion}
+
+La validación cruzada de cinco divisiones permitió obtener resultados más
+estables que una única partición de datos. Aunque el sistema híbrido integra
+redes neuronales, lógica difusa y algoritmos genéticos de forma funcional, la
+ANN continúa funcionando como una caja negra cuya interpretación depende de
+técnicas externas como SHAP~\cite{lundberg2017shap}, mientras que el sistema
+difuso ofrece reglas legibles directamente auditables en el campo.
+
+\subsection{Interpretabilidad frente a precisión bruta}
+
+Random Forest alcanza un Macro F1 de $0.9977$ en la partición fija del Avance 2,
+valor no comparable con la evaluación K-Fold. En esta última los mayores Macro F1
+medios corresponden al Árbol de Decisión y a GA+ANN, seguidos por los
+neuro-difusos: el ANFIS sin GA C obtiene el mejor F1 medio de su familia (154
+reglas), GA+ANFIS A es el mejor entre los optimizados (28.8 reglas) y GA+ANFIS B
+representa un compromiso intermedio (44.2 reglas).
+
+El proyecto prioriza la interpretabilidad sobre la precisión bruta: un modelo de
+Random Forest es una caja negra que no puede explicar por qué recomienda arroz y
+no maíz, mientras que el ANFIS conserva reglas legibles del tipo ``SI el
+nitrógeno es alto Y la humedad es alta ENTONCES arroz''. Para un agricultor que
+necesita entender la razón detrás de cada recomendación, un modelo que acierte el
+96 \%\ y explique su decisión es preferible a uno que acierte el 99 \%\ sin
+ofrecer justificación técnica.
+
+\subsection{Sobreajuste en el Sistema C frente al Sistema B}
+
+El Sistema C (154 reglas) es más complejo que el Sistema B (110 reglas). En la
+entrega final el ANFIS sin GA C obtuvo un Macro F1 de $0.9703 \pm 0.0035$,
+superior al $0.9638 \pm 0.0106$ del Sistema B; sin embargo, GA+ANFIS C cae a
+$0.9506 \pm 0.0139$, inferior al de los sistemas A y B optimizados. Una
+explicación plausible es que optimizar un cromosoma de 255 genes con 154 reglas
+dificulta la búsqueda evolutiva y puede favorecer el sobreajuste. Esta hipótesis
+no se contrasta directamente con los artefactos actuales; además, el ANFIS sin GA
+C obtiene el mejor F1 medio de su familia, por lo que mayor complejidad no
+implica siempre peor precisión.
+
+\subsection{Controles de integridad y ausencia de fuga de datos}
+
+Para respaldar la integridad metodológica se aplicaron controles de integridad y
+cordura; no todos constituyen una prueba directa contra fuga de datos:
+
+\begin{itemize}
+    \item \textbf{Cero filas duplicadas:} no hay registros repetidos dentro de
+          entrenamiento, validación y prueba, ni coincidencias exactas entre
+          particiones.
+    \item \textbf{Techo del problema (1-NN, Avance 2 con partición fija
+          60/20/20):} un modelo trivial de vecino más cercano acierta $0.9864$
+          en prueba en esa fase; este valor proviene de análisis previos y no de
+          los artefactos K-Fold, por lo que no constituye una cota bajo K-Fold.
+    \item \textbf{Errores con sentido agronómico:} los errores ocurren
+          principalmente entre cultivos con necesidades similares (legumbres,
+          cucurbitáceas), no al azar.
+    \item \textbf{Equivalencia en frío (Avance 2, partición fija):} el ANFIS sin
+          entrenar replica al FIS puro con una diferencia máxima de puntajes de
+          $0.0000003$; es una verificación de implementación de esa fase y no
+          evidencia K-Fold.
+\end{itemize}
+
+Estos controles respaldan la reproducibilidad y la cordura del sistema. El
+argumento principal contra la fuga de datos es el diseño de validación cruzada
+K-Fold estratificada, con escaladores ajustados solo en entrenamiento y prueba
+aislada por fold.
+
+\subsection{Cumplimiento de la hipótesis}
+
+La hipótesis del proyecto planteaba reducir al menos el 40 \%\ de las reglas
+activas perdiendo menos del 2 \%\ en Macro F1. En el modo \texttt{standard} (una
+semilla, cinco folds), GA+ANFIS Sistema B cumple en media el criterio numérico:
+reduce el 59.82 \%\ de las reglas activas (110 $\rightarrow$ 44.2) y el 59.6 \%\
+de los parámetros entrenables (19\,430 $\rightarrow$ 7\,849), con una pérdida
+media de $-0.14$ puntos porcentuales en Accuracy ($0.9641 \rightarrow 0.9627$) y
+$-0.13$ puntos porcentuales en Macro F1 ($0.9638 \rightarrow 0.9625$); el
+resumen K-Fold reporta cero clases sin cobertura. Este cumplimiento es
+descriptivo: con cinco bloques, los contrastes Wilcoxon pareados no alcanzan el
+nivel 0.05 ($p \geq 0.0625$). En el Sistema A, la optimización mejora el
+Accuracy en $+4.73$ puntos porcentuales ($0.9186 \rightarrow 0.9659$) y el Macro
+F1 en $+4.85$ puntos porcentuales ($0.9170 \rightarrow 0.9655$) usando solo
+28.8 reglas, menos que las 34 hojas del Árbol de Decisión.
+
+\subsection{Interpretabilidad local: reglas y casos auditados}
+
+El sistema difuso permite extraer reglas en lenguaje natural validables por un
+agronomo; por ejemplo, la regla \textbf{R\#100} para arroz: ``SI nitrógeno es
+alto Y humedad es alta Y precipitación es muy alta ENTONCES arroz''. Dos casos
+auditados lo ilustran: el \#375 (\emph{coconut}) se resuelve con confianza del
+99.9 \%\, y el \#72 (\emph{kidneybeans}) diferencia frijol de garbanzo pese a
+perfiles similares, gracias al peso diferencial de las reglas activadas. El
+sistema no solo predice, sino que explica por qué se toma cada decisión.

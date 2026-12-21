@@ -1,0 +1,34 @@
+% Generado automáticamente por src/paper_figures.py; no editar a mano.
+% Tag de artefactos: standard
+\begin{table}[htbp]
+\centering
+\caption{Comparativa maestra de modelos (K-Fold): rendimiento Test, tamaño, coste de inferencia y parsimonia.}
+\label{tab:M1}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\hline
+Modelo & $n$ & Accuracy Test & Macro F1 Test & Reglas act. & Parámetros & Inf. (ms) \\
+\hline
+MLP Base & 5 & 0.9546 $\pm$ 0.0109 & 0.9542 $\pm$ 0.0110 & --- & 3318 $\pm$ 0 & 0.0004 \\
+Decision Tree & 5 & 0.9813 $\pm$ 0.0049 & 0.9812 $\pm$ 0.0049 & 34.0 $\pm$ 0.0 & 34 $\pm$ 0 & 0.0003 \\
+GA+ANN & 5 & 0.9809 $\pm$ 0.0040 & 0.9809 $\pm$ 0.0040 & --- & 4867 $\pm$ 2138 & 0.0006 \\
+FIS Puro A & 5 & 0.6964 $\pm$ 0.0108 & 0.6635 $\pm$ 0.0116 & 66.0 $\pm$ 0.0 & 1494 $\pm$ 0 & 0.0030 \\
+ANFIS sin GA A & 5 & 0.9186 $\pm$ 0.0129 & 0.9170 $\pm$ 0.0132 & 66.0 $\pm$ 0.0 & 11658 $\pm$ 0 & 0.0012 \\
+GA+FIS A & 5 & 0.6114 $\pm$ 0.0182 & 0.5700 $\pm$ 0.0235 & 33.0 $\pm$ 1.5 & 768 $\pm$ 34 & 0.0013 \\
+GA+ANFIS A & 5 & 0.9659 $\pm$ 0.0078 & 0.9655 $\pm$ 0.0080 & 28.8 $\pm$ 2.3 & 5111 $\pm$ 407 & 0.0008 \\
+FIS Puro B & 5 & 0.9341 $\pm$ 0.0048 & 0.9331 $\pm$ 0.0050 & 110.0 $\pm$ 0.0 & 2490 $\pm$ 0 & 0.0044 \\
+ANFIS sin GA B & 5 & 0.9641 $\pm$ 0.0104 & 0.9638 $\pm$ 0.0106 & 110.0 $\pm$ 0.0 & 19430 $\pm$ 0 & 0.0015 \\
+GA+FIS B & 5 & 0.8418 $\pm$ 0.0159 & 0.8368 $\pm$ 0.0165 & 69.0 $\pm$ 8.2 & 1588 $\pm$ 180 & 0.0029 \\
+GA+ANFIS B & 5 & 0.9627 $\pm$ 0.0081 & 0.9625 $\pm$ 0.0078 & 44.2 $\pm$ 4.6 & 7849 $\pm$ 813 & 0.0010 \\
+FIS Puro C & 5 & 0.9445 $\pm$ 0.0060 & 0.9442 $\pm$ 0.0061 & 154.0 $\pm$ 0.0 & 3486 $\pm$ 0 & 0.0066 \\
+ANFIS sin GA C & 5 & 0.9705 $\pm$ 0.0032 & 0.9703 $\pm$ 0.0035 & 154.0 $\pm$ 0.0 & 27202 $\pm$ 0 & 0.0017 \\
+GA+FIS C & 5 & 0.8682 $\pm$ 0.0357 & 0.8634 $\pm$ 0.0381 & 71.2 $\pm$ 18.3 & 1664 $\pm$ 402 & 0.0032 \\
+GA+ANFIS C & 5 & 0.9509 $\pm$ 0.0135 & 0.9506 $\pm$ 0.0139 & 71.4 $\pm$ 9.2 & 12664 $\pm$ 1615 & 0.0012 \\
+\hline
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.97\linewidth}
+\footnotesize\textit{Notas:} K-Fold estratificado de 5 folds; $n$ es el número de runs por modelo ($5$ en \texttt{standard} con 1 semilla; $25$ en \texttt{full} con 5 semillas). Accuracy y Macro F1 como media $\pm$ desviación estándar. Inf. es el tiempo medio de inferencia por muestra. Las métricas de Cohen $\kappa$, MCC y de parsimonia (F1/100 parámetros, F1/regla) se omiten por espacio y se describen en el texto.
+\end{minipage}
+\end{table}

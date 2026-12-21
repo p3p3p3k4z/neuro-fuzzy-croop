@@ -1,0 +1,126 @@
+% ============================================================================
+% SECCIÓN 4: RESULTADOS
+% ============================================================================
+\section{Resultados}
+\label{sec:resultados}
+
+El Cuadro~\ref{tab:M1} resume el desempeño de las quince configuraciones en el
+conjunto de prueba bajo validación cruzada K-Fold (cinco divisiones, modo
+\texttt{standard}: una semilla experimental); las cifras dependientes de la
+corrida \texttt{full} se marcarán como \texttt{<PENDIENTE\_FULL>}.
+
+% ----------------------------------------------------------------------------
+\input{src/tablas/tabla_M1_comparativa_maestra}
+% ----------------------------------------------------------------------------
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.48\textwidth]{fig01_kfold_boxplot_f1.pdf}
+    \caption{Macro F1 en Test por modelo a lo largo de los cinco folds (media
+             $\pm$ desviación estándar; modo \texttt{standard}, una semilla). El
+             Árbol de Decisión ($0.9812 \pm 0.0049$) y GA+ANN ($0.9809 \pm
+             0.0040$) encabezan la comparativa; GA+ANFIS A/B/C alcanza
+             $0.9655/0.9625/0.9506$.}
+    \label{fig:boxplot}
+\end{figure}
+
+\subsection{Comparativa general de modelos}
+
+Las bases convencionales (Árbol de Decisión) y la red neuronal optimizada
+(GA+ANN) alcanzan los mayores Macro F1 medios ($0.9812$ y $0.9809$), seguidos de
+cerca por los sistemas neuro-difusos. Entre los modelos interpretables, el ANFIS
+sin GA obtiene un Macro F1 creciente con la granularidad: Sistema A $0.9170 \pm
+0.0132$, Sistema B $0.9638 \pm 0.0106$ y Sistema C $0.9703 \pm 0.0035$; el
+Sistema C logra el mejor F1 medio de su familia a costa de más reglas (154) y
+parámetros (27\,202). La optimización genética reduce sustancialmente la
+estructura: GA+ANFIS A pasa de 66 a $28.8 \pm 2.3$ reglas y mejora la precisión
+($0.9170 \rightarrow 0.9655$), GA+ANFIS B de 110 a $44.2 \pm 4.6$ reglas con
+pérdida mínima ($0.9638 \rightarrow 0.9625$), y GA+ANFIS C de 154 a $71.4 \pm
+9.2$ reglas con una caída apreciable ($0.9703 \rightarrow 0.9506$).
+
+Los sistemas difusos puros (FIS) sin entrenamiento obtienen desempeños muy
+inferiores (Sistema A $0.6635$, Sistema B $0.9331$, Sistema C $0.9442$), lo que
+evidencia el valor del entrenamiento neuronal del ANFIS; la optimización
+genética aplicada directamente al FIS puro (GA+FIS) no lo recupera (Sistema B
+$0.8368$).
+
+\subsection{Frente de Pareto y pruebas estadísticas}
+
+La Figura~\ref{fig:pareto} presenta el frente de Pareto entre Macro F1 de
+\emph{validación} y número de reglas activas, para los sistemas A, B y C con
+cuatro combinaciones de pesos de la función de aptitud (\texttt{seed}$=10$,
+\texttt{fold}$=1$; 12 puntos). La frontera se define únicamente entre esos
+puntos evaluados; el punto de GA+ANFIS B con pesos 0.75/0.15/0.10 (46 reglas;
+Macro F1 de validación 0.9585) se encuentra en la frontera no dominada dentro de
+ese conjunto.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.48\textwidth]{fig02_pareto_front_ABC.pdf}
+    \caption{Frente de Pareto por sistema A, B y C con cuatro combinaciones de
+             pesos (\texttt{seed}$=10$, \texttt{fold}$=1$; 12 puntos). El eje Y
+             corresponde al Macro F1 de \emph{validación}. Los puntos de la
+             frontera superior izquierda no están dominados dentro de este
+             conjunto evaluado.}
+    \label{fig:pareto}
+\end{figure}
+
+En cuanto a las pruebas estadísticas, el test de Friedman global detecta
+diferencias significativas entre al menos dos de las familias comparadas
+($p = 3.83 \times 10^{-4}$, cinco bloques), mientras que los contrastes Wilcoxon
+pareados no alcanzan el nivel 0.05 con cinco bloques ($p \in [0.0625, 0.625]$),
+dado que con cinco pares el valor $p$ mínimo posible es 0.0625. La corrida
+\texttt{full} (25 bloques fold$\times$semilla) aumentaría la potencia de Wilcoxon.
+
+\subsection{Optimización genética: poda de reglas y cobertura por cultivo}
+
+La optimización genética aplica una máscara binaria que apaga las reglas que no
+aportan al desempeño en validación y reconfigura la geometría de las campanas
+gaussianas de forma asimétrica; la poda es selectiva y no uniforme entre
+cultivos. Además, puede apagar todas las reglas de un cultivo, dejándolo sin
+cobertura, por lo que se implementó una reparación que reactiva al menos una
+regla por clase. El Cuadro~\ref{tab:coverage} muestra un estudio de caso sobre la
+partición fija del Avance 2 (\texttt{seed}$=42$; no K-Fold): tras la reparación,
+los cultivos \emph{jute}, \emph{pomegranate} y \emph{rice} pasan de cero a reglas
+activas, y el Macro F1 global mejora de $0.9720$ a $0.9771$.
+
+\begin{table}[htbp]
+\centering
+\caption{Estudio de caso de cobertura por cultivo (partición fija Avance 2,
+         \texttt{seed}$=42$; no K-Fold). Reparación de cobertura con prioridad
+         de clúster.}
+\label{tab:coverage}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Cultivo & Reglas antes & Reglas después & F1 antes & F1 después \\
+\midrule
+\emph{rice} (arroz) & 0 & 1 & 0.8000 & 0.9744 \\
+\emph{jute} (yute) & 0 & 1 & 0.7097 & 0.9756 \\
+\emph{pomegranate} (granada) & 0 & 1 & 1.0000 & 1.0000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Interpretabilidad: ablación de reglas y errores}
+
+La ablación \emph{leave-one-rule-out} (Figura~\ref{fig:ablation}) cuantifica la
+contribución de cada regla. Las reglas \emph{críticas} alcanzan caídas de
+$\Delta$F1 entre 0.063 y 0.101 (máximos: sistema A $0.1013$ en la regla R60 de
+\emph{rice}; sistema B $0.0635$ en R15 de \emph{chickpea}; sistema C $0.0632$ en
+R74 de \emph{lentil}), mientras que las reglas \emph{marginales/redundantes}
+presentan deltas pequeños, no necesariamente cero.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.42\textwidth]{fig05_rule_ablation_importance.pdf}
+    \caption{Importancia de reglas mediante ablación \emph{leave-one-rule-out}
+             (referencia \texttt{seed}$=10$; un fold por sistema). Unas pocas
+             reglas críticas concentran la contribución al Macro F1.}
+    \label{fig:ablation}
+\end{figure}
+
+La matriz de confusión 22$\times$22 del GA+ANFIS B muestra que los errores
+residuales ocurren principalmente entre cultivos con necesidades edafoclimáticas
+similares (legumbres, cucurbitáceas), no al azar; los pares más confundidos son
+maíz--algodón y arroz--yute. Esto indica que las fronteras aprendidas son
+agronómicamente coherentes.

@@ -1,0 +1,50 @@
+% Generado automáticamente por src/paper_figures.py; no editar a mano.
+% Tag de artefactos: standard
+\begin{table}[htbp]
+\centering
+\caption{Evidencia de compromiso y significancia: (A) frente de Pareto en Validation (seed=10, fold=1) y (B) Friedman global + Wilcoxon pareado.}
+\label{tab:M2}
+\scriptsize
+\textbf{Panel A --- Frente de Pareto (Macro F1 Validation; seed=10, fold=1)}\\[2pt]
+\begin{tabular}{@{}llrrrrrrr@{}}
+\hline
+Sistema & Pesos & Seed & Fold & Reglas act. & Macro F1 Val. & Macro F1 Test & Parámetros & Pareto \\
+\hline
+A & 0.90/0.05/0.05 & 10 & 1 & 37 & 0.9251 & 0.9306 & 6554 & No \\
+A & 0.75/0.15/0.10 & 10 & 1 & 37 & 0.9495 & 0.9654 & 6554 & Sí \\
+A & 0.60/0.25/0.15 & 10 & 1 & 29 & 0.9261 & 0.9330 & 5146 & Sí \\
+A & 0.50/0.35/0.15 & 10 & 1 & 24 & 0.8409 & 0.8762 & 4266 & Sí \\
+B & 0.90/0.05/0.05 & 10 & 1 & 103 & 0.9727 & 0.9585 & 18198 & Sí \\
+B & 0.75/0.15/0.10 & 10 & 1 & 46 & 0.9585 & 0.9467 & 8166 & Sí \\
+B & 0.60/0.25/0.15 & 10 & 1 & 37 & 0.8838 & 0.8468 & 6582 & No \\
+B & 0.50/0.35/0.15 & 10 & 1 & 31 & 0.9207 & 0.9172 & 5526 & No \\
+C & 0.90/0.05/0.05 & 10 & 1 & 83 & 0.9629 & 0.9608 & 14706 & Sí \\
+C & 0.75/0.15/0.10 & 10 & 1 & 59 & 0.9463 & 0.9499 & 10482 & No \\
+C & 0.60/0.25/0.15 & 10 & 1 & 46 & 0.8843 & 0.8716 & 8194 & No \\
+C & 0.50/0.35/0.15 & 10 & 1 & 46 & 0.8843 & 0.8716 & 8194 & No \\
+\hline
+\end{tabular}
+\par\bigskip
+\textbf{Panel B --- Pruebas estadísticas (Friedman global y Wilcoxon pareado)}\\[2pt]
+\begin{tabular}{@{}llrrrr@{}}
+\hline
+Prueba & Comparación & Bloques ($n$) & Estadístico & $p$-valor & $p<0.05$ \\
+\hline
+Friedman & MLP Base / GA+ANN / FIS Puro (B) / GA+FIS (B) / ANFIS sin GA (B) / GA+ANFIS (B) & 5 & 22.7143 & $3.83\times 10^{-4}$ & Sí \\
+Wilcoxon & MLP Base vs GA+ANN & 5 & 0.0000 & 0.0625 & No \\
+Wilcoxon & FIS Puro (A) vs GA+FIS (A) & 5 & 0.0000 & 0.0625 & No \\
+Wilcoxon & ANFIS sin GA (A) vs GA+ANFIS (A) & 5 & 0.0000 & 0.0625 & No \\
+Wilcoxon & FIS Puro (B) vs GA+FIS (B) & 5 & 0.0000 & 0.0625 & No \\
+Wilcoxon & ANFIS sin GA (B) vs GA+ANFIS (B) & 5 & 5.0000 & 0.625 & No \\
+Wilcoxon & FIS Puro (C) vs GA+FIS (C) & 5 & 0.0000 & 0.0625 & No \\
+Wilcoxon & ANFIS sin GA (C) vs GA+ANFIS (C) & 5 & 0.0000 & 0.0625 & No \\
+\hline
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.97\linewidth}
+\footnotesize\textit{Notas:} Panel A: 12 puntos del barrido de pesos para A/B/C; el frente ordena por Macro F1 de \textbf{Validation} (no Test), con seed=10 y fold=1, por lo que no crece con \texttt{full}. Panel B: 
+Friedman global $\chi^2$ con $p$ = $3.83\times 10^{-4}$ detecta diferencias globales ($p<0.05$). 
+Ninguno de los 7 contrastes Wilcoxon pareados alcanza 0.05 ($p\in[0.0625,0.625]$). 
+$n$ de bloques = 5; en \texttt{full} se esperan 25 bloques fold$\times$semilla (frente a 5 en \texttt{standard}), lo que aumenta la potencia de Wilcoxon.
+\end{minipage}
+\end{table}

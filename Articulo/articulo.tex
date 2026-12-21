@@ -1,0 +1,87 @@
+% ============================================================================
+% Artículo científico — COMIA 2027
+% "Sistema neuro-difuso híbrido optimizado con algoritmos genéticos para la
+%  recomendación interpretable de cultivos"
+%
+% Formato: Springer LLNCS (llncs.cls v2.21), español, <= 12 páginas.
+% Plantilla base: Articulo/LaTeX2e+Proceedings+Templates+download/samplepaper.tex
+% Convocatoria: 19° Congreso Mexicano de Inteligencia Artificial (COMIA 2027).
+%
+% Estructura modular (espejo de reporte/):
+%   src/portada/portada.tex      -> título, autores, resumen, palabras clave
+%   src/secciones/seccion*.tex   -> cuerpo del artículo
+%   src/tablas/tabla_M*.tex      -> tablas maestras (generadas)
+%   figures/*.pdf                -> figuras vectoriales (generadas)
+%   referencias.bib              -> bibliografía (splncs04)
+%
+% NOTA DOBLE CIEGO (COMIA 2027): el trabajo se envía SIN nombres de autores,
+% afiliación ni auto-referencias. Ver src/portada/portada.tex.
+% ============================================================================
+\documentclass[runningheads]{llncs}
+
+% --- Codificación y fuentes (T1 recomendada por Springer) ---
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+% --- Idioma español ---
+% es-noshorthands evita que los atajos de babel español interfieran con comandos.
+\usepackage[spanish, es-noshorthands]{babel}
+
+% --- Citas tipográficas (comillas español) ---
+\usepackage{csquotes}
+
+% --- Gráficos ---
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+
+% --- Matemáticas ---
+\usepackage{amsmath,amssymb}
+
+% --- Tablas ---
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+
+% --- Hipervínculos (ocultos para impresión) ---
+\usepackage[hidelinks]{hyperref}
+
+% ============================================================================
+\begin{document}
+% ============================================================================
+
+% ----------------------------------------------------------------------------
+% PORTADA: título, autores, afiliación, resumen y palabras clave
+% ----------------------------------------------------------------------------
+\input{src/portada/portada}
+
+% ----------------------------------------------------------------------------
+% CUERPO DEL ARTÍCULO
+% ----------------------------------------------------------------------------
+\input{src/secciones/seccion1_introduccion}
+\input{src/secciones/seccion2_trabajos_relacionados}
+\input{src/secciones/seccion3_metodologia}
+\input{src/secciones/seccion4_resultados}
+\input{src/secciones/seccion5_discusion}
+\input{src/secciones/seccion6_conclusiones}
+
+% ----------------------------------------------------------------------------
+% AGRADECIMIENTOS Y DECLARACIÓN DE INTERESES (entorno credits de LLNCS)
+% ----------------------------------------------------------------------------
+\begin{credits}
+\subsubsection{\ackname}
+Los autores agradecen a la Universidad Tecnológica de la Mixteca el soporte
+logístico para el desarrollo de este proyecto. <PENDIENTE: número de proyecto
+o beca, si aplica>.
+
+\subsubsection{\discintname}
+Los autores declaramos no tener conflictos de intereses relacionados con el
+contenido de este artículo.
+\end{credits}
+
+% ----------------------------------------------------------------------------
+% BIBLIOGRAFÍA (estilo Springer splncs04)
+% ----------------------------------------------------------------------------
+\bibliographystyle{splncs04}
+\bibliography{referencias}
+
+\end{document}

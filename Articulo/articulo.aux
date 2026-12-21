@@ -1,0 +1,83 @@
+\relax 
+\providecommand \babel@aux [2]{\global \let \babel@toc \@gobbletwo }
+\@nameuse{bbl@beforestart}
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{cropdataset}
+\babel@aux{spanish}{}
+\@writefile{toc}{\contentsline {title}{Sistema neuro-difuso híbrido optimizado con algoritmos genéticos para la recomendación interpretable de cultivos}{1}{chapter.1}\protected@file@percent }
+\@writefile{toc}{\authcount {3}}
+\@writefile{toc}{\contentsline {author}{Nombre Apellido~A. \and Nombre Apellido~B. \and Nombre Apellido~C.}{1}{chapter.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introducción}{1}{section.1}\protected@file@percent }
+\newlabel{sec:introduccion}{{1}{1}{Introducción}{section.1}{}}
+\citation{zadeh1965fuzzy,takagi1985fuzzy}
+\citation{gad2024pygad}
+\citation{jang1993anfis}
+\citation{cropdataset}
+\citation{cropdataset}
+\citation{cropdataset}
+\citation{fuzzy_crop_2020}
+\citation{jang1993anfis}
+\citation{anfis_svm_po}
+\citation{fernandez2019xai}
+\citation{gad2024pygad}
+\citation{lundberg2017shap}
+\citation{cropdataset}
+\@writefile{toc}{\contentsline {section}{\numberline {2}Trabajos Relacionados}{3}{section.2}\protected@file@percent }
+\newlabel{sec:relacionado}{{2}{3}{Trabajos Relacionados}{section.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Recomendación de cultivos y modelos neuro-difusos}{3}{subsection.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Optimización evolutiva y explicabilidad}{3}{subsection.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}Metodología}{3}{section.3}\protected@file@percent }
+\newlabel{sec:metodologia}{{3}{3}{Metodología}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Dataset y particionamiento}{4}{subsection.3.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Universos de discurso para las siete variables edafoclimáticas.}}{4}{table.1}\protected@file@percent }
+\newlabel{tab:universos}{{1}{4}{Universos de discurso para las siete variables edafoclimáticas}{table.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Modelos evaluados}{4}{subsection.3.2}\protected@file@percent }
+\citation{gad2024pygad}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Arquitectura del sistema neuro-difuso (ANFIS)}{5}{subsection.3.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Algoritmo genético y función de aptitud}{5}{subsection.3.4}\protected@file@percent }
+\newlabel{eq:fitness}{{1}{5}{Algoritmo genético y función de aptitud}{equation.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}Protocolo de evaluación y métricas}{6}{subsection.3.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4}Resultados}{6}{section.4}\protected@file@percent }
+\newlabel{sec:resultados}{{4}{6}{Resultados}{section.4}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Comparativa maestra de modelos (K-Fold): rendimiento Test, tamaño, coste de inferencia y parsimonia.}}{6}{table.2}\protected@file@percent }
+\newlabel{tab:M1}{{2}{6}{Comparativa maestra de modelos (K-Fold): rendimiento Test, tamaño, coste de inferencia y parsimonia}{table.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Macro F1 en Test por modelo a lo largo de los cinco folds (media $\pm $ desviación estándar; modo \texttt  {standard}, una semilla). El Árbol de Decisión ($0.9812 \pm 0.0049$) y GA+ANN ($0.9809 \pm 0.0040$) encabezan la comparativa; GA+ANFIS A/B/C alcanza $0.9655/0.9625/0.9506$.}}{7}{figure.1}\protected@file@percent }
+\newlabel{fig:boxplot}{{1}{7}{Macro F1 en Test por modelo a lo largo de los cinco folds (media $\pm $ desviación estándar; modo \texttt {standard}, una semilla). El Árbol de Decisión ($0.9812 \pm 0.0049$) y GA+ANN ($0.9809 \pm 0.0040$) encabezan la comparativa; GA+ANFIS A/B/C alcanza $0.9655/0.9625/0.9506$}{figure.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Comparativa general de modelos}{7}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Frente de Pareto y pruebas estadísticas}{7}{subsection.4.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Frente de Pareto por sistema A, B y C con cuatro combinaciones de pesos (\texttt  {seed}$=10$, \texttt  {fold}$=1$; 12 puntos). El eje Y corresponde al Macro F1 de \emph  {validación}. Los puntos de la frontera superior izquierda no están dominados dentro de este conjunto evaluado.}}{8}{figure.2}\protected@file@percent }
+\newlabel{fig:pareto}{{2}{8}{Frente de Pareto por sistema A, B y C con cuatro combinaciones de pesos (\texttt {seed}$=10$, \texttt {fold}$=1$; 12 puntos). El eje Y corresponde al Macro F1 de \emph {validación}. Los puntos de la frontera superior izquierda no están dominados dentro de este conjunto evaluado}{figure.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Optimización genética: poda de reglas y cobertura por cultivo}{8}{subsection.4.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Estudio de caso de cobertura por cultivo (partición fija Avance 2, \texttt  {seed}$=42$; no K-Fold). Reparación de cobertura con prioridad de clúster.}}{8}{table.3}\protected@file@percent }
+\newlabel{tab:coverage}{{3}{8}{Estudio de caso de cobertura por cultivo (partición fija Avance 2, \texttt {seed}$=42$; no K-Fold). Reparación de cobertura con prioridad de clúster}{table.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Interpretabilidad: ablación de reglas y errores}{8}{subsection.4.4}\protected@file@percent }
+\citation{lundberg2017shap}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Importancia de reglas mediante ablación \emph  {leave-one-rule-out} (referencia \texttt  {seed}$=10$; un fold por sistema). Unas pocas reglas críticas concentran la contribución al Macro F1.}}{9}{figure.3}\protected@file@percent }
+\newlabel{fig:ablation}{{3}{9}{Importancia de reglas mediante ablación \emph {leave-one-rule-out} (referencia \texttt {seed}$=10$; un fold por sistema). Unas pocas reglas críticas concentran la contribución al Macro F1}{figure.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Discusión}{9}{section.5}\protected@file@percent }
+\newlabel{sec:discusion}{{5}{9}{Discusión}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Interpretabilidad frente a precisión bruta}{9}{subsection.5.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Sobreajuste en el Sistema C frente al Sistema B}{10}{subsection.5.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Controles de integridad y ausencia de fuga de datos}{10}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Cumplimiento de la hipótesis}{10}{subsection.5.4}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}Interpretabilidad local: reglas y casos auditados}{11}{subsection.5.5}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusiones y Trabajo Futuro}{11}{section.6}\protected@file@percent }
+\newlabel{sec:conclusiones}{{6}{11}{Conclusiones y Trabajo Futuro}{section.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Limitaciones}{11}{subsection.6.1}\protected@file@percent }
+\bibstyle{splncs04}
+\bibdata{referencias}
+\bibcite{fuzzy_crop_2020}{1}
+\bibcite{fernandez2019xai}{2}
+\bibcite{gad2024pygad}{3}
+\bibcite{cropdataset}{4}
+\bibcite{jang1993anfis}{5}
+\bibcite{anfis_svm_po}{6}
+\bibcite{lundberg2017shap}{7}
+\bibcite{takagi1985fuzzy}{8}
+\bibcite{zadeh1965fuzzy}{9}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Trabajo futuro}{12}{subsection.6.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Acknowledgments.}{12}{section*.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{Disclosure of Interests.}{12}{section*.3}\protected@file@percent }
+\gdef \@abspage@last{12}

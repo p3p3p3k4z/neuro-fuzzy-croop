@@ -1,0 +1,39 @@
+% ============================================================================
+% SECCIÓN 6: CONCLUSIONES Y TRABAJO FUTURO
+% ============================================================================
+\section{Conclusiones y Trabajo Futuro}
+\label{sec:conclusiones}
+
+Se cumplió el objetivo de integrar los tres pilares de la computación flexible
+--redes neuronales artificiales, sistemas difusos y algoritmos genéticos-- en un
+sistema híbrido funcional que recomienda cultivos de forma interpretable,
+comparando quince configuraciones de modelos bajo validación cruzada K-Fold de
+cinco divisiones con aislamiento del conjunto de prueba.
+
+Entre los hallazgos principales destaca que el sistema neuro-difuso ANFIS mejora
+al sistema difuso puro sin agregar reglas nuevas, solo ajustando sus campanas
+con los datos, y que el algoritmo genético logra reducir la complejidad del
+modelo sin perder apenas calidad predictiva: GA+ANFIS (Sistema B) reduce el
+59.82 \%\ de las reglas activas con una pérdida media de $-0.13$ puntos
+porcentuales en Macro F1. También se confirmó que las redes neuronales artificiales
+aciertan pero no explican sus decisiones, mientras que los sistemas difusos
+entregan reglas directamente legibles para un agrónomo. El frente de Pareto y las
+pruebas estadísticas evidencian un compromiso cuantificable entre precisión,
+interpretabilidad y complejidad estructural.
+
+\subsection{Limitaciones}
+
+Aunque se aplicó validación cruzada de cinco divisiones, la red neuronal artificial
+sigue siendo una caja negra cuya interpretación depende de técnicas externas como
+SHAP. El sistema depende de datos bien medidos y representativos, y los resultados
+corresponden al dataset original de 2\,200 parcelas, sin probarse aún en nuevas
+regiones o temporadas. Además, con una sola semilla experimental (modo
+\texttt{standard}) los contrastes Wilcoxon no alcanzan significancia; la corrida
+\texttt{full} con cinco semillas aumentará la potencia estadística.
+
+\subsection{Trabajo futuro}
+
+Se propone explorar otras metaheurísticas además del algoritmo genético, incorporar
+datos de otras parcelas o regiones para ampliar los cultivos y condiciones
+representadas, probar técnicas de explicabilidad distintas a SHAP para los modelos
+de línea de base y validar el sistema frente a temporadas o localidades nuevas.

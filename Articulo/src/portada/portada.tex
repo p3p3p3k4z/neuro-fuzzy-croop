@@ -1,0 +1,69 @@
+% ============================================================================
+% PORTADA DEL ARTÍCULO — título, autores, afiliación, resumen y palabras clave
+% ============================================================================
+%
+% ┌──────────────────────────────────────────────────────────────────────────┐
+% │ NOTA DOBLE CIEGO (COMIA 2027, revisión doblemente ciega):                 │
+% │ El trabajo se envía al sistema CMT SIN nombres de autores, SIN adscripción │
+% │ y SIN auto-referencias. Para la versión sometida:                         │
+% │   1. Reemplazar el bloque \author{} por:  \author{Autor Anónimo}          │
+% │   2. Comentar el bloque \institute{} (o dejarlo vacío).                   │
+% │   3. Los nombres reales se agregan solo en la versión final (cámara-lista, │
+% │      14 de marzo de 2027).                                                │
+% │                                                                           │
+% │ EQUIPO (para la versión final / cámara-lista):                            │
+% │   1. Ramírez Gallardo Mario Enrique                                       │
+% │   2. Pérez Zurita Irving Tristan                                          │
+% │   3. Campos López Christian Josue                                         │
+% │ Director: Dr. Arturo Téllez Velázquez                                     │
+% │ Institución: Universidad Tecnológica de la Mixteca (UTM),                 │
+% │              Huajuapan de León, Oaxaca, México.                           │
+% │ Completar ORCID y correo electrónico de cada autor.                       │
+% └──────────────────────────────────────────────────────────────────────────┘
+%
+% Placeholder de autoría (rellenar en la versión final; ver nota anterior):
+%
+\title{Sistema neuro-difuso híbrido optimizado con algoritmos genéticos para la recomendación interpretable de cultivos}
+%
+\titlerunning{Sistema neuro-difuso para la recomendación de cultivos}
+%
+% --- PLACEHOLDERS DE AUTORÍA (doble ciego: ver nota superior) ---
+\author{Nombre Apellido~A. \and Nombre Apellido~B. \and Nombre Apellido~C.}
+%
+\authorrunning{N. Apellido~A. et al.}
+%
+\institute{Universidad Tecnológica de la Mixteca,\\
+Huajuapan de León, Oaxaca, México\\
+\email{\{correo1, correo2, correo3\}@utm.mx}}
+%
+\maketitle
+%
+% ----------------------------------------------------------------------------
+% RESUMEN (150--250 palabras) y PALABRAS CLAVE
+% (En LLNCS, \keywords va dentro del entorno abstract.)
+% ----------------------------------------------------------------------------
+\begin{abstract}
+La recomendación agrícola basada en aprendizaje automático suele operar como una
+caja negra: predice el cultivo óptimo pero no explica por qué lo hace, lo que
+limita su adopción por parte de quienes deben validar la decisión en el campo.
+Este trabajo presenta un sistema híbrido de computación flexible que integra
+redes neuronales artificiales, sistemas difusos tipo Takagi--Sugeno y algoritmos
+genéticos (PyGAD) para recomendar uno de veintidós cultivos a partir de siete
+variables edafoclimáticas en sus unidades físicas reales. El sistema evalúa
+quince configuraciones de modelos bajo validación cruzada K-Fold estratificada
+de cinco divisiones, con un protocolo que aísla el conjunto de prueba y ajusta
+los escaladores exclusivamente en entrenamiento. Los resultados muestran que el
+sistema neuro-difuso optimizado genéticamente (GA+ANFIS) alcanza un Macro F1 de
+0.9625 en el conjunto de prueba, reduciendo casi el sesenta por ciento (59.82 \%)
+las reglas activas respecto al sistema sin optimización, con una pérdida mínima
+de precisión. Un análisis de interpretabilidad mediante ablación de reglas e
+importancia de permutación confirma que unas pocas reglas críticas sostienen el
+desempeño, y que las confusiones residuales ocurren entre cultivos
+agronómicamente vecinos. El frente de Pareto y las pruebas estadísticas
+(Friedman) evidencian un compromiso cuantificable entre precisión,
+interpretabilidad y complejidad estructural.
+
+\keywords{Computación flexible \and Sistemas difusos \and Redes neuronales
+artificiales \and Algoritmos genéticos \and ANFIS \& PyGAD \and Recomendación de
+cultivos \and Explicabilidad (XAI).}
+\end{abstract}
