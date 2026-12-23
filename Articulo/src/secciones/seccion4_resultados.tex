@@ -4,123 +4,145 @@
 \section{Resultados}
 \label{sec:resultados}
 
-El Cuadro~\ref{tab:M1} resume el desempeño de las quince configuraciones en el
-conjunto de prueba bajo validación cruzada K-Fold (cinco divisiones, modo
-\texttt{standard}: una semilla experimental); las cifras dependientes de la
-corrida \texttt{full} se marcarán como \texttt{<PENDIENTE\_FULL>}.
+El Cuadro~\ref{tab:M1} compara los dieciséis modelos en prueba ($n=25$ bloques
+fold$\times$semilla; corrida \texttt{full}). Random Forest lidera en bruto
+(Macro F1 $0.9938\pm0.0022$), seguido del Árbol de Decisión
+($0.9829\pm0.0042$). Entre los modelos interpretables, GA+ANFIS C/B/A alcanzan
+$0.9778\pm0.0077$, $0.9761\pm0.0063$ y $0.9740\pm0.0070$. Los valores de
+$\kappa$ y MCC siguen estrechamente al Macro F1 en los 16 modelos, sin datos
+faltantes. La Figura~\ref{fig:boxplot} muestra la distribución completa de los
+25 bloques y los deltas pareados $\mathrm{GA}-\mathrm{base}$.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.84\textwidth]{iris_fig01_kfold_macro_f1.pdf}
+    \caption{Macro F1 en prueba por modelo en los 25 bloques ($n=25$; panel
+             \textbf{a}, 16 modelos incluido RF) y deltas pareados
+             $\mathrm{GA}-\mathrm{base}$ (panel \textbf{b}, valor $p$ crudo de
+             Wilcoxon).}
+    \label{fig:boxplot}
+\end{figure}
 
 % ----------------------------------------------------------------------------
 \input{src/tablas/tabla_M1_comparativa_maestra}
 % ----------------------------------------------------------------------------
 
+\subsection{Precisión, poda, coste y resultado negativo en GA+FIS}
+
+Los FIS puros (orden 0) obtienen $0.6616/0.9286/0.9500$ (A/B/C), y ANFIS sin GA
+(orden 1) sube a $0.9081/0.9674/0.9659$. Sobre esas bases, GA+ANFIS reduce las
+reglas activas de $66\rightarrow26.4$ ($-60.0$\,\%), $110\rightarrow38.8$
+($-64.8$\,\%) y $154\rightarrow54.5$ ($-64.6$\,\%), y los parámetros
+estructurales de \eqref{eq:param-count} a $4\,688/6\,892/9\,694$, mejorando el
+Macro F1 en los tres sistemas. En inferencia, GA+ANFIS A/B/C usan
+$0.0022$--$0.0034$\,ms/muestra y $0.051$--$0.116$\,MB, frente a $0.2205$\,ms y
+$10.40$\,MB de RF ($\sim65\times$--$100\times$ más lento ---casi dos órdenes
+de magnitud--- y dos órdenes más pesado); DT es el más
+ligero ($0.0005$\,ms, $0.098$\,MB). Por el contrario, GA+FIS degrada el Macro
+F1 frente a FIS puro en los tres sistemas ($0.6305$ vs.\ $0.6616$ en A;
+$0.8551$ vs.\ $0.9286$ en B; $0.8648$ vs.\ $0.9500$ en C): el AG aporta en la
+fase de consecuentes ajustables (orden 1), no en una base estática de orden 0.
+
+\subsection{Pruebas estadísticas por rangos}
+
+Friedman detecta diferencias significativas en los siete modelos
+representativos (MLP Base, GA+ANN, RF, FIS Puro B, GA+FIS B, ANFIS sin GA B y
+GA+ANFIS B; $n=25$, $\chi^2=138.051$, $p=2.58\times10^{-27}$) y en los
+dieciséis completos ($\chi^2=351.708$, $p=9.23\times10^{-66}$). De once
+contrastes pareados de Wilcoxon ($n=25$, precisión completa) corregidos con
+Holm--Bonferroni, diez son significativos: RF supera a DT
+($p_{\mathrm{Holm}}=1.92\times10^{-4}$) y a GA+ANFIS C
+($p_{\mathrm{Holm}}=6.56\times10^{-7}$); DT supera a GA+ANFIS C
+($p_{\mathrm{raw}}=2.26\times10^{-3}$, $p_{\mathrm{Holm}}=4.51\times10^{-3}$);
+y GA+ANFIS C vs.\ B no alcanza significancia
+($p_{\mathrm{raw}}=p_{\mathrm{Holm}}=0.2996$). Las mejoras GA+ANFIS frente a
+ANFIS sin GA son significativas en A, B y C
+($p_{\mathrm{raw}}=5.96\times10^{-8}/1.62\times10^{-4}/3.19\times10^{-5}$;
+$p_{\mathrm{Holm}}=6.56\times10^{-7}/6.49\times10^{-4}/1.92\times10^{-4}$),
+al igual que las caídas de GA+FIS frente a FIS puro
+($p_{\mathrm{raw}}=3.29\times10^{-4}$ en A, $5.96\times10^{-8}$ en B/C;
+$p_{\mathrm{Holm}}\le 9.87\times10^{-4}$). Ningún valor $p$ se reporta como
+cero literal.
+
+\subsection{Pareto, cobertura, ablación y permutación}
+
+La Figura~\ref{fig:pareto} muestra las 12 configuraciones multiobjetivo
+(\texttt{seed}$=10$, \texttt{fold}$=1$; 6 Pareto-óptimas en el espacio F1 val.,
+reglas activas y parámetros $TP$). Como referencia exploratoria de un solo
+bloque, A con $(0.90,0.05,0.05)$ alcanza $0.9840/0.9886$ (val./test) con 33
+reglas; B con $(0.75,0.15,0.10)$, $0.9841/0.9748$ con 38 (Pareto-óptimo frente
+a A por apenas $+0.0001$ en validación, pese a menor F1 en prueba); y C con
+$(0.60,0.25,0.15)$, $0.9909/0.9817$ con 48.
+
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.48\textwidth]{fig01_kfold_boxplot_f1.pdf}
-    \caption{Macro F1 en Test por modelo a lo largo de los cinco folds (media
-             $\pm$ desviación estándar; modo \texttt{standard}, una semilla). El
-             Árbol de Decisión ($0.9812 \pm 0.0049$) y GA+ANN ($0.9809 \pm
-             0.0040$) encabezan la comparativa; GA+ANFIS A/B/C alcanza
-             $0.9655/0.9625/0.9506$.}
-    \label{fig:boxplot}
-\end{figure}
-
-\subsection{Comparativa general de modelos}
-
-Las bases convencionales (Árbol de Decisión) y la red neuronal optimizada
-(GA+ANN) alcanzan los mayores Macro F1 medios ($0.9812$ y $0.9809$), seguidos de
-cerca por los sistemas neuro-difusos. Entre los modelos interpretables, el ANFIS
-sin GA obtiene un Macro F1 creciente con la granularidad: Sistema A $0.9170 \pm
-0.0132$, Sistema B $0.9638 \pm 0.0106$ y Sistema C $0.9703 \pm 0.0035$; el
-Sistema C logra el mejor F1 medio de su familia a costa de más reglas (154) y
-parámetros (27\,202). La optimización genética reduce sustancialmente la
-estructura: GA+ANFIS A pasa de 66 a $28.8 \pm 2.3$ reglas y mejora la precisión
-($0.9170 \rightarrow 0.9655$), GA+ANFIS B de 110 a $44.2 \pm 4.6$ reglas con
-pérdida mínima ($0.9638 \rightarrow 0.9625$), y GA+ANFIS C de 154 a $71.4 \pm
-9.2$ reglas con una caída apreciable ($0.9703 \rightarrow 0.9506$).
-
-Los sistemas difusos puros (FIS) sin entrenamiento obtienen desempeños muy
-inferiores (Sistema A $0.6635$, Sistema B $0.9331$, Sistema C $0.9442$), lo que
-evidencia el valor del entrenamiento neuronal del ANFIS; la optimización
-genética aplicada directamente al FIS puro (GA+FIS) no lo recupera (Sistema B
-$0.8368$).
-
-\subsection{Frente de Pareto y pruebas estadísticas}
-
-La Figura~\ref{fig:pareto} presenta el frente de Pareto entre Macro F1 de
-\emph{validación} y número de reglas activas, para los sistemas A, B y C con
-cuatro combinaciones de pesos de la función de aptitud (\texttt{seed}$=10$,
-\texttt{fold}$=1$; 12 puntos). La frontera se define únicamente entre esos
-puntos evaluados; el punto de GA+ANFIS B con pesos 0.75/0.15/0.10 (46 reglas;
-Macro F1 de validación 0.9585) se encuentra en la frontera no dominada dentro de
-ese conjunto.
-
-\begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.48\textwidth]{fig02_pareto_front_ABC.pdf}
-    \caption{Frente de Pareto por sistema A, B y C con cuatro combinaciones de
-             pesos (\texttt{seed}$=10$, \texttt{fold}$=1$; 12 puntos). El eje Y
-             corresponde al Macro F1 de \emph{validación}. Los puntos de la
-             frontera superior izquierda no están dominados dentro de este
-             conjunto evaluado.}
+    \includegraphics[width=0.98\textwidth]{iris_fig02_pareto_frontera.pdf}
+    \caption{Barrido multiobjetivo (12 configuraciones, \texttt{seed}$=10$,
+             \texttt{fold}$=1$, $n=1$). Los rombos con borde negro marcan los
+             6 puntos Pareto-óptimos en (F1 val., reglas activas, parámetros
+             $TP$); junto a cada punto se anotan las reglas activas.}
     \label{fig:pareto}
 \end{figure}
 
-En cuanto a las pruebas estadísticas, el test de Friedman global detecta
-diferencias significativas entre al menos dos de las familias comparadas
-($p = 3.83 \times 10^{-4}$, cinco bloques), mientras que los contrastes Wilcoxon
-pareados no alcanzan el nivel 0.05 con cinco bloques ($p \in [0.0625, 0.625]$),
-dado que con cinco pares el valor $p$ mínimo posible es 0.0625. La corrida
-\texttt{full} (25 bloques fold$\times$semilla) aumentaría la potencia de Wilcoxon.
+En los 150 runs GA de \texttt{full}, $N_{uncovered}$ fue siempre 0 tras
+reparación. El caso preliminar con partición fija (\texttt{seed}$=42$,
+GA+ANFIS B sin reparar vs.\ reparado) ilustra su utilidad al reactivar las
+reglas \#41, \#97 y \#104: reduce clases descubiertas de 3 a 0 y sube el Macro
+F1 de $0.9545$ a $0.9793$ (Cuadro~\ref{tab:coverage}). Pese a carecer de regla
+propia antes de reparar, \emph{pomegranate} mantiene F1 $=1.0000$ gracias a los
+\emph{logits} lineales compartidos de TSK-1 y la normalización \emph{softmax}
+de las demás reglas activas.
 
-\subsection{Optimización genética: poda de reglas y cobertura por cultivo}
-
-La optimización genética aplica una máscara binaria que apaga las reglas que no
-aportan al desempeño en validación y reconfigura la geometría de las campanas
-gaussianas de forma asimétrica; la poda es selectiva y no uniforme entre
-cultivos. Además, puede apagar todas las reglas de un cultivo, dejándolo sin
-cobertura, por lo que se implementó una reparación que reactiva al menos una
-regla por clase. El Cuadro~\ref{tab:coverage} muestra un estudio de caso sobre la
-partición fija del Avance 2 (\texttt{seed}$=42$; no K-Fold): tras la reparación,
-los cultivos \emph{jute}, \emph{pomegranate} y \emph{rice} pasan de cero a reglas
-activas, y el Macro F1 global mejora de $0.9720$ a $0.9771$.
-
-\begin{table}[htbp]
+\begin{table}[t]
 \centering
-\caption{Estudio de caso de cobertura por cultivo (partición fija Avance 2,
-         \texttt{seed}$=42$; no K-Fold). Reparación de cobertura con prioridad
-         de clúster.}
+\caption{Estudio de caso de reparación de cobertura (partición fija preliminar,
+         \texttt{seed}$=42$, no K-Fold).}
 \label{tab:coverage}
+\scriptsize
 \begin{tabular}{@{}lcccc@{}}
-\toprule
+\hline
 Cultivo & Reglas antes & Reglas después & F1 antes & F1 después \\
-\midrule
-\emph{rice} (arroz) & 0 & 1 & 0.8000 & 0.9744 \\
-\emph{jute} (yute) & 0 & 1 & 0.7097 & 0.9756 \\
+\hline
+\emph{jute} (yute) & 0 & 1 & 0.7222 & 0.9756 \\
 \emph{pomegranate} (granada) & 0 & 1 & 1.0000 & 1.0000 \\
-\bottomrule
+\emph{rice} (arroz) & 0 & 1 & 0.7556 & 0.9744 \\
+\hline
 \end{tabular}
 \end{table}
 
-\subsection{Interpretabilidad: ablación de reglas y errores}
-
-La ablación \emph{leave-one-rule-out} (Figura~\ref{fig:ablation}) cuantifica la
-contribución de cada regla. Las reglas \emph{críticas} alcanzan caídas de
-$\Delta$F1 entre 0.063 y 0.101 (máximos: sistema A $0.1013$ en la regla R60 de
-\emph{rice}; sistema B $0.0635$ en R15 de \emph{chickpea}; sistema C $0.0632$ en
-R74 de \emph{lentil}), mientras que las reglas \emph{marginales/redundantes}
-presentan deltas pequeños, no necesariamente cero.
+La ablación \emph{leave-one-rule-out} (Figura~\ref{fig:ablation}; A:
+\texttt{seed}$=50$/fold 4, 25 reglas; B: 30/4, 40; C: 40/5, 55) muestra que
+pocas reglas sostienen el desempeño: 12/15/12 críticas
+($\overline{\Delta\mathrm{F1}}=0.0428/0.0421/0.0406$), 7/12/16 moderadas y
+6/13/27 marginales. Las mayores caídas son R\#2 (\emph{apple}, $0.0823$) en A,
+R\#28 (\emph{coffee}, $0.1071$) en B y R\#68 (\emph{kidneybeans}, $0.1319$)
+en C. En GA+ANFIS B (25 bloques, 11\,000 predicciones: 10\,738 aciertos y 262
+errores; matriz completa en \texttt{fig07} suplementaria), domina el par
+\emph{rice}$\leftrightarrow$\emph{jute} ($78+26=104$, $39.7$\,\% de los
+errores), seguido de legumbres ($11$--$17$) y
+\emph{maize}$\rightarrow$\emph{cotton} ($14$).
 
 \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.42\textwidth]{fig05_rule_ablation_importance.pdf}
-    \caption{Importancia de reglas mediante ablación \emph{leave-one-rule-out}
-             (referencia \texttt{seed}$=10$; un fold por sistema). Unas pocas
-             reglas críticas concentran la contribución al Macro F1.}
+    \includegraphics[width=0.88\textwidth]{iris_fig05_ablacion_reglas.pdf}
+    \caption{Ablación \emph{leave-one-rule-out} en GA+ANFIS A/B/C (top 3/2/2
+             por categoría; referencias $n=1$ independientes), con índice
+             unificado $t=(R\bmod K)+1$ y $(R\#)$.}
     \label{fig:ablation}
 \end{figure}
 
-La matriz de confusión 22$\times$22 del GA+ANFIS B muestra que los errores
-residuales ocurren principalmente entre cultivos con necesidades edafoclimáticas
-similares (legumbres, cucurbitáceas), no al azar; los pares más confundidos son
-maíz--algodón y arroz--yute. Esto indica que las fronteras aprendidas son
-agronómicamente coherentes.
+La Figura~\ref{fig:permutation} muestra la importancia de permutación ($n=25$
+bloques) para cinco modelos del Sistema B (elegido por parsimonia, dado que C
+vs.\ B no difiere tras Holm, $p_{\mathrm{Holm}}=0.2996$). Humedad
+($0.300$--$0.508$), precipitación ($0.188$--$0.362$) y N/P/K
+($0.119$--$0.330$) dominan frente a temperatura ($0.0066$--$0.0816$) y pH
+($0.0074$--$0.0700$).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.92\textwidth]{iris_fig08_permutation_importance.pdf}
+    \caption{Importancia por permutación ($\Delta$ Macro F1, $n=25$ bloques) en
+             cinco modelos del Sistema B. Humedad, lluvia y NPK dominan en
+             todas las familias auditadas.}
+    \label{fig:permutation}
+\end{figure}

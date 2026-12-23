@@ -4,63 +4,41 @@
 \section{Introducción}
 \label{sec:introduccion}
 
-La selección del cultivo adecuado para una parcela dada depende de la
-interacción entre las condiciones edafoclimáticas del suelo y los requisitos
-agronómicos de cada especie. Tradicionalmente, esta decisión se apoya en la
-experiencia del productor o en recomendaciones generales que no capturan la
-especificidad de cada terreno. En la actualidad, el aprendizaje automático
-ofrece herramientas para predecir el cultivo más adecuado a partir de variables
-físicas medibles; sin embargo, la mayoría de estos modelos funcionan como cajas
-negras: entregan una respuesta sin explicar por qué se llegó a ella~\cite{cropdataset}.
-Para un agrónomo no basta con saber \emph{qué} cultivo se recomienda, sino
-comprender \emph{por qué}, qué variables influyeron y bajo qué condiciones se
-aplica la recomendación. Esta opacidad limita la adopción de sistemas
-inteligentes de apoyo a la decisión en el campo.
+La selección del cultivo adecuado para una parcela depende de variables
+edafoclimáticas complejas. Aunque el aprendizaje automático logra alta
+precisión predictiva, la mayoría de los modelos operan como cajas negras sin
+justificar su decisión~\cite{cropdataset}. Para un agrónomo no basta conocer
+\emph{qué} cultivo se sugiere, sino \emph{por qué} y bajo qué umbrales físicos,
+una opacidad que frena su adopción en campo.
 
-La \emph{computación flexible} (soft computing) aborda precisamente esta
-tensión entre precisión y explicabilidad mediante el manejo de la imprecisión y
-la incertidumbre. Tres de sus pilares son directamente relevantes para la
-recomendación de cultivos: las redes neuronales artificiales (ANN), capaces de
-modelar relaciones no lineales a partir de datos; los sistemas difusos, que
-razonan con etiquetas lingüísticas interpretables del tipo ``SI\,\ldots
-ENTONCES\,\ldots''~\cite{zadeh1965fuzzy,takagi1985fuzzy}; y los algoritmos
-genéticos (AG), metaheurísticas de optimización inspiradas en la selección
-natural~\cite{gad2024pygad}. El sistema híbrido neuro-difuso ANFIS
-(\emph{Adaptive-Network-based Fuzzy Inference System}) combina los dos primeros
-pilares: conserva reglas difusas legibles pero ajusta sus parámetros internos
-con aprendizaje automático~\cite{jang1993anfis}.
+La \emph{computación flexible} equilibra precisión y explicabilidad integrando
+redes neuronales artificiales (ANN), sistemas difusos con reglas lingüísticas
+\emph{SI--ENTONCES}~\cite{zadeh1965fuzzy,takagi1985fuzzy} y algoritmos
+genéticos (AG)~\cite{gad2024pygad}. En particular, ANFIS
+(\emph{Adaptive-Network-based Fuzzy Inference System}) combina reglas legibles
+con aprendizaje híbrido~\cite{jang1993anfis}.
 
-En este trabajo se desarrolla, evalúa y explica un sistema híbrido de
-computación flexible que integra de forma obligatoria los tres pilares --ANN,
-sistemas difusos y algoritmos genéticos-- para recomendar uno de veintidós
-cultivos a partir de siete variables edafoclimáticas (nitrógeno, fósforo,
-potasio, temperatura, humedad, pH y precipitación) expresadas en sus unidades
-físicas reales. El sistema se evalúa sobre el \emph{Crop Recommendation
-Dataset}~\cite{cropdataset}, de 2\,200 parcelas balanceadas, mediante
-validación cruzada K-Fold estratificada de cinco divisiones con un protocolo que
-aísla el conjunto de prueba y ajusta los escaladores exclusivamente en el
-conjunto de entrenamiento.
-
-Las contribuciones principales de este artículo son:
-
+Este trabajo evalúa un sistema neuro-difuso evolutivo (ANFIS + PyGAD) para
+recomendar veintidós cultivos a partir de siete variables físicas en el
+\emph{Crop Recommendation Dataset}~\cite{cropdataset} (2\,200 parcelas). Se
+comparan dieciséis modelos ---incluido Random Forest
+(RF)~\cite{breiman2001randomforest}--- bajo validación cruzada K-Fold
+estratificada ($5$ folds $\times$ $5$ semillas; $n=25$ bloques), aislando el
+conjunto de prueba y tomando como criterio operativo de poda alcanzar
+$\ge 40$\,\% de reducción de reglas con $<2$\,\% de caída en Macro F1 frente
+a ANFIS sin GA. Las contribuciones principales son:
 \begin{itemize}
-    \item Un sistema neuro-difuso evolutivo (ANFIS + PyGAD) que optimiza
-          simultáneamente los hiperparámetros de entrenamiento, la geometría de
-          las funciones de membresía y la selección/poda de reglas mediante un
-          cromosoma de tres bloques y una función de aptitud multiobjetivo.
-    \item Una comparación sistemática de quince configuraciones de modelos
-          (bases convencionales, red neuronal, sistema difuso puro, híbrido sin
-          optimización e híbrido optimizado) bajo el mismo protocolo K-Fold.
-    \item Un análisis de interpretabilidad (XAI) con ablación
-          \emph{leave-one-rule-out}, importancia de permutación y extracción de
-          reglas legibles, que cuantifica qué reglas sostienen el desempeño.
-    \item Un frente de Pareto y pruebas estadísticas no paramétricas
-          (Friedman y Wilcoxon) que evidencian el compromiso cuantificable entre
-          precisión, interpretabilidad y complejidad estructural.
+    \item Un esquema ANFIS + PyGAD con cromosoma de tres bloques y aptitud
+          multiobjetivo penalizada por cobertura de clase.
+    \item Una comparativa de 16 modelos con $\kappa$ de Cohen, MCC,
+          parsimonia, latencia y memoria bajo un protocolo sin fuga de datos.
+    \item Un análisis XAI con ablación \emph{leave-one-rule-out}, importancia
+          de permutación, reglas legibles y auditoría de confusiones.
+    \item Un barrido de Pareto y pruebas no paramétricas (Friedman y Wilcoxon
+          con corrección de Holm--Bonferroni).
 \end{itemize}
-
-El resto del artículo se organiza así: la Sección~\ref{sec:relacionado} revisa
-trabajos relacionados; la Sección~\ref{sec:metodologia} describe el dataset, los
-modelos y el procedimiento; la Sección~\ref{sec:resultados} presenta los
-resultados y el análisis de interpretabilidad; la Sección~\ref{sec:discusion}
-discute los hallazgos; y la Sección~\ref{sec:conclusiones} concluye.
+La Sección~\ref{sec:relacionado} revisa trabajos previos; la
+Sección~\ref{sec:metodologia} detalla datos y método; la
+Sección~\ref{sec:resultados} expone resultados; la Sección~\ref{sec:discusion}
+discute los hallazgos y limitaciones; y la Sección~\ref{sec:conclusiones}
+concluye.

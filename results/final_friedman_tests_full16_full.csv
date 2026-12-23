@@ -1,0 +1,3 @@
+test,comparison,models,n_blocks,statistic,p_value,p_literal,significant_0.05
+Friedman_7,MLP Base / GA+ANN / Random Forest / FIS Puro (B) / GA+FIS (B) / ANFIS sin GA (B) / GA+ANFIS (B),7,25,138.05142857142857,2.582776540138468e-27,2.583e-27,True
+Friedman_16,MLP Base / Decision Tree / GA+ANN / FIS Puro (A) / ANFIS sin GA (A) / GA+FIS (A) / GA+ANFIS (A) / FIS Puro (B) / ANFIS sin GA (B) / GA+FIS (B) / GA+ANFIS (B) / FIS Puro (C) / ANFIS sin GA (C) / GA+FIS (C) / GA+ANFIS (C) / Random Forest,16,25,351.70843628662203,9.227909058545575e-66,9.228e-66,True

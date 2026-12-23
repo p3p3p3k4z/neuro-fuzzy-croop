@@ -122,6 +122,7 @@ CATEGORY_ORDER = ["Crítica", "Moderada", "Marginal/Redundante"]
 CANONICAL_MODELS: List[Tuple[str, str]] = [
     ("MLP Base", "-"),
     ("Decision Tree", "-"),
+    ("Random Forest", "-"),
     ("GA+ANN", "-"),
     ("FIS Puro", "A"),
     ("ANFIS sin GA", "A"),
@@ -340,7 +341,8 @@ def _fmt_p(value: Any, math_wrap: bool = True) -> str:
         return "n/d"
     p = float(value)
     if p == 0.0:
-        return "0"
+        # Never print a literal zero p-value; report a bound instead.
+        return "$<10^{-300}$" if math_wrap else "<10^{-300}"
     if p >= 0.001:
         return f"{p:.6g}"
     mantissa, exponent = f"{p:.2e}".split("e")
@@ -566,7 +568,7 @@ def build_master_metrics(
         audit_key = display
         if audit_key not in kappa_mcc and system != "-":
             audit_key = f"{family} {system}"
-        kappa, mcc = kappa_mcc.get(audit_key, (float("nan"), float("nan")))
+        kappa_fb, mcc_fb = kappa_mcc.get(audit_key, (float("nan"), float("nan")))
 
         def val(col: str) -> float:
             if col not in row:
@@ -576,9 +578,22 @@ def build_master_metrics(
             except (TypeError, ValueError):
                 return float("nan")
 
+        kappa_mean = val("kappa_mean")
+        mcc_mean = val("mcc_mean")
+        if not _is_finite(kappa_mean):
+            kappa_mean = kappa_fb
+        if not _is_finite(mcc_mean):
+            mcc_mean = mcc_fb
         f1_mean = val("test_macro_f1_mean")
         params_mean = val("trainable_params_mean")
         rules_mean = val("active_rules_mean")
+        is_rf = family == "Random Forest"
+        is_dt = family == "Decision Tree"
+        if is_rf:
+            # Random Forest is an ensemble of 300 trees: leaves/nodes are not
+            # active rules nor trainable parameters.
+            rules_mean = float("nan")
+            params_mean = float("nan")
         f1_per_100_params = (
             100.0 * f1_mean / params_mean
             if _is_finite(f1_mean) and _is_finite(params_mean) and params_mean > 0
@@ -611,10 +626,16 @@ def build_master_metrics(
                 "inference_ms_std": val("inference_ms_per_sample_std"),
                 "memory_mb_mean": val("memory_mb_mean"),
                 "memory_mb_std": val("memory_mb_std"),
-                "kappa": kappa,
-                "mcc": mcc,
+                "kappa": kappa_mean,
+                "kappa_std": val("kappa_std"),
+                "mcc": mcc_mean,
+                "mcc_std": val("mcc_std"),
                 "f1_per_100_params": f1_per_100_params,
                 "f1_per_active_rule": f1_per_rule,
+                "is_rf": is_rf,
+                "is_dt": is_dt,
+                "rf_n_leaves_mean": val("n_leaves_total_mean"),
+                "rf_n_nodes_mean": val("n_nodes_total_mean"),
             }
         )
     enriched = pd.DataFrame(rows)
@@ -2259,61 +2280,106 @@ def _write_latex(path: Path, content: str) -> Path:
     return path
 
 
+def _compact_model_name(family: str, system: str) -> str:
+    """Return abbreviated model name for compact table."""
+    if system in ("", "-", "nan", None) or (isinstance(system, float) and pd.isna(system)):
+        if family == "MLP Base":
+            return "MLP Base"
+        if family == "Decision Tree":
+            return "DT"
+        if family == "Random Forest":
+            return "RF"
+        if family == "GA+ANN":
+            return "GA+ANN"
+        return str(family)
+    # With system
+    if family == "FIS Puro":
+        return f"FIS {system}"
+    if family == "ANFIS sin GA":
+        return f"ANFIS {system}"
+    if family == "GA+FIS":
+        return f"GA+FIS {system}"
+    if family == "GA+ANFIS":
+        return f"GA+ANFIS {system}"
+    return f"{family} {system}"
+
+
 def build_table_m1(master_df: Optional[pd.DataFrame], tag: str, out_path: Path) -> Path:
+    """Build the readable 9-column M1 table (16 models in ``full``)."""
+    n_models = len(master_df) if master_df is not None else 0
+    n_runs_vals = sorted({int(round(float(v))) for v in (master_df.get("n_runs", []) if master_df is not None else []) if _is_finite(v)})
+    n_txt = str(n_runs_vals[0]) if len(n_runs_vals) == 1 else "n/d"
     lines = [
         "% Generado automáticamente por src/paper_figures.py; no editar a mano.",
         f"% Tag de artefactos: {tag}",
-        r"\begin{table*}[htbp]",
+        r"\begin{table}[htbp]",
         r"\centering",
-        r"\caption{Comparativa maestra de modelos (K-Fold): rendimiento Test, tamaño, coste de inferencia y parsimonia.}",
+        r"\caption{Comparativa maestra de los 16 modelos en K-Fold (conjunto de prueba; "
+        + (f"$n={n_txt}$ bloques fold$\\times$semilla por modelo" if n_txt != "n/d" else "$n$ no disponible")
+        + r"): rendimiento, complejidad, coste de inferencia y parsimonia.}",
         r"\label{tab:M1}",
-        r"\scriptsize",
-        r"\setlength{\tabcolsep}{3pt}",
-        r"\begin{tabular}{@{}llrrrrrrrrrrr@{}}",
+        r"\tiny",
+        r"\setlength{\tabcolsep}{1.4pt}",
+        r"\begin{tabular}{@{}lrrrrrrrr@{}}",
         r"\hline",
-        r"Modelo & $n$ & Accuracy Test & Macro F1 Test & Reglas act. & Parámetros & Inf. (ms/muestra) & Mem. (MB) & $\kappa$ & MCC & F1/100 params. & F1/regla \\",
+        r"Modelo & Acc. & Macro F1 & $\kappa$/MCC & Reglas & Paráms. & "
+        r"Inf. (ms) & Mem. (MB) & Parsim. \\",
         r"\hline",
     ]
-    n_runs_vals: List[int] = []
     if master_df is not None and not master_df.empty:
         for _, row in master_df.iterrows():
-            n_runs = row.get("n_runs")
-            if _is_finite(n_runs):
-                n_runs_vals.append(int(round(float(n_runs))))
-            vals = [
-                _tex_escape(row.get("display", "")),
-                _fmt_int(row.get("n_runs")),
-                _fmt_pm(row.get("test_accuracy_mean"), row.get("test_accuracy_std"), 4),
-                _fmt_pm(row.get("test_macro_f1_mean"), row.get("test_macro_f1_std"), 4),
-                _fmt_pm(row.get("active_rules_mean"), row.get("active_rules_std"), 1),
-                _fmt_pm(row.get("trainable_params_mean"), row.get("trainable_params_std"), 0),
-                _fmt_num(row.get("inference_ms_mean"), 4),
-                _fmt_num(row.get("memory_mb_mean"), 4),
-                _fmt_num(row.get("kappa"), 4),
-                _fmt_num(row.get("mcc"), 4),
-                _fmt_num(row.get("f1_per_100_params"), 4),
-                _fmt_num(row.get("f1_per_active_rule"), 4),
-            ]
+            family = str(row.get("family", ""))
+            system = str(row.get("system", ""))
+            display = _tex_escape(_compact_model_name(family, system))
+            is_rf = bool(row.get("is_rf"))
+            is_dt = bool(row.get("is_dt"))
+            acc = _fmt_num(row.get("test_accuracy_mean"), 4)
+            f1 = _fmt_num(row.get("test_macro_f1_mean"), 4)
+            k = row.get("kappa")
+            mcc = row.get("mcc")
+            kmcc = f"{_fmt_num(k, 4)}/{_fmt_num(mcc, 4)}" if _is_finite(k) and _is_finite(mcc) else "---"
+            if is_rf:
+                rules = "---"
+                params = "---"
+            elif is_dt:
+                rules = "---"
+                params = "34 hojas"
+            else:
+                rules_val = row.get("active_rules_mean")
+                rules = f"{float(rules_val):.1f}" if _is_finite(rules_val) else "---"
+                prm_val = row.get("trainable_params_mean")
+                params = f"{float(prm_val):.0f}" if _is_finite(prm_val) else "---"
+            inf = _fmt_num(row.get("inference_ms_mean"), 4)
+            mem = _fmt_num(row.get("memory_mb_mean"), 4)
+            p100 = row.get("f1_per_100_params")
+            prule = row.get("f1_per_active_rule")
+            if is_rf or is_dt:
+                pars = "---"
+            elif _is_finite(p100) and _is_finite(prule):
+                pars = f"{float(p100):.4f}/{float(prule):.4f}"
+            elif _is_finite(p100):
+                pars = f"{float(p100):.4f}/---"
+            else:
+                pars = "---"
+            vals = [display, acc, f1, kmcc, rules, params, inf, mem, pars]
             lines.append(" & ".join(vals) + r" \\")
     else:
-        lines.append(r"\multicolumn{12}{c}{Datos no disponibles (n/d)} \\")
+        lines.append(r"\multicolumn{9}{c}{Datos no disponibles (n/d)} \\")
     lines += [
         r"\hline",
         r"\end{tabular}",
         r"\par\smallskip",
-        r"\begin{minipage}{0.97\linewidth}",
-        r"\footnotesize\textit{Notas:} K-Fold estratificado de 5 folds; $n$ es el número de runs por modelo "
-        r"($5$ en \texttt{standard} con 1 semilla; $25$ en \texttt{full} con 5 semillas). "
-        r"Accuracy y Macro F1 se presentan como media $\pm$ desviación estándar sobre los runs. "
-        r"Inf. y Mem. son medias por run; \texttt{---} indica que el artefacto de resumen no contiene el campo. "
-        r"$\kappa$ (Cohen) y MCC (multiclase de Gorodkin) se calculan exactamente desde los agregados "
-        r"TP/FN/FP por cultivo de \texttt{final\_falsas\_alarmas\_por\_cultivo*.csv}, disponibles solo para los "
-        r"3 modelos B auditados (FIS Puro B, ANFIS sin GA B, GA+ANFIS B); para los otros 12 modelos no son "
-        r"derivables de los agregados actuales y se muestran como \texttt{---}. "
-        r"Parsimonia: F1/100 params. $=100\,\mathrm{MacroF1}/N_{\mathrm{params}}$; "
-        r"F1/regla $=\mathrm{MacroF1}/\mathrm{reglas\ activas}$ (no aplica a MLP, árbol o GA+ANN).",
+        r"\begin{minipage}{0.98\linewidth}",
+        r"\scriptsize\textit{Notas:} K-Fold estratificado 5$\times$5 semillas $\{10,20,30,40,50\}$, $n=25$ bloques/modelo "
+        r"(corrida \texttt{full}: 389 runs). Acc./Macro F1: medias 25 bloques; dispersión en CSV auxiliar. "
+        r"$\kappa$/MCC: medias exactas 25 runs (sin faltantes). Reglas act.: media $m_r=1$ tras reparación. "
+        r"Paráms.: media Ec.~(\ref{eq:param-count}); incluye premisas/consecuentes activos "
+        r"(en ANFIS/GA+ANFIS premisas congeladas por AG). DT: 34 hojas (ref. estructural). "
+        r"RF: \texttt{---} (ensamble 300 árboles; $\approx 20\,823$ hojas, $\approx 41\,347$ nodos/run en CSV). "
+        r"Inf./Mem.: medias prueba. Parsim.: $100\,\mathrm{MacroF1}/N_{\mathrm{par}}$ / $\mathrm{MacroF1}/R_{act}$; "
+        r"\texttt{---} si no aplica. 16 modelos $n=25$; sustituye versión \texttt{standard}.",
         r"\end{minipage}",
-        r"\end{table*}",
+        r"\end{table}",
         "",
     ]
     return _write_latex(out_path, "\n".join(lines))
@@ -2324,13 +2390,17 @@ def build_table_m2(
     tests_df: Optional[pd.DataFrame],
     tag: str,
     out_path: Path,
+    friedman_df: Optional[pd.DataFrame] = None,
+    wilcoxon_df: Optional[pd.DataFrame] = None,
 ) -> Path:
     lines = [
         "% Generado automáticamente por src/paper_figures.py; no editar a mano.",
         f"% Tag de artefactos: {tag}",
         r"\begin{table*}[htbp]",
         r"\centering",
-        r"\caption{Evidencia de compromiso y significancia: (A) frente de Pareto en Validation (seed=10, fold=1) y (B) Friedman global + Wilcoxon pareado.}",
+        r"\caption{Compromiso y significancia: (A) frente de Pareto en Validation "
+        r"(seed=10, fold=1; 12 puntos) y (B) Friedman global con RF y Wilcoxon "
+        r"pareado con corrección de Holm--Bonferroni (n=25 bloques).}",
         r"\label{tab:M2}",
         r"\scriptsize",
         r"\textbf{Panel A --- Frente de Pareto (Macro F1 Validation; seed=10, fold=1)}\\[2pt]",
@@ -2361,84 +2431,72 @@ def build_table_m2(
         r"\hline",
         r"\end{tabular}",
         r"\par\bigskip",
-        r"\textbf{Panel B --- Pruebas estadísticas (Friedman global y Wilcoxon pareado)}\\[2pt]",
-        r"\begin{tabular}{@{}llrrrr@{}}",
+        r"\textbf{Panel B --- Friedman global y Wilcoxon pareado + Holm (16 modelos; n=25)}\\[2pt]",
+        r"\begin{tabular}{@{}llrrrrr@{}}",
         r"\hline",
-        r"Prueba & Comparación & Bloques ($n$) & Estadístico & $p$-valor & $p<0.05$ \\",
+        r"Prueba & Comparación & $n$ & Estadístico & $p$ & $p_{\mathrm{Holm}}$ & $<0.05$ \\",
         r"\hline",
     ]
-    friedman_p: Optional[float] = None
-    friedman_n: Optional[float] = None
-    wilcoxon_ps: List[float] = []
-    blocks_vals: List[int] = []
-    if tests_df is not None and not tests_df.empty:
+    used_new = friedman_df is not None and wilcoxon_df is not None and not friedman_df.empty and not wilcoxon_df.empty
+    if used_new:
+        for _, row in friedman_df.iterrows():
+            label = str(row.get("test", ""))
+            if label == "Friedman_16":
+                comp = "16 modelos (Cuadro~\\ref{tab:M1})"
+            else:
+                comp = "7 modelos (MLP Base, GA+ANN, RF, FIS B, GA+FIS B, ANFIS B, GA+ANFIS B)"
+            vals = [
+                "Friedman",
+                comp,
+                _fmt_int(row.get("n_blocks")),
+                _fmt_num(row.get("statistic"), 3),
+                _fmt_p(row.get("p_value")),
+                "---",
+                "Sí" if bool(row.get("significant_0.05")) else "No",
+            ]
+            lines.append(" & ".join(vals) + r" \\")
+        for _, row in wilcoxon_df.iterrows():
+            vals = [
+                "Wilcoxon",
+                _tex_escape(row.get("comparison", "")),
+                _fmt_int(row.get("n_blocks")),
+                _fmt_num(row.get("statistic"), 1),
+                _fmt_p(row.get("p_value")),
+                _fmt_p(row.get("p_holm")),
+                "Sí" if bool(row.get("significant_holm_0.05")) else "No",
+            ]
+            lines.append(" & ".join(vals) + r" \\")
+    elif tests_df is not None and not tests_df.empty:
         ordered = tests_df.copy()
         ordered["_is_wilcoxon"] = ordered.get("test", "").astype(str).str.lower().eq("wilcoxon")
         ordered = ordered.sort_values("_is_wilcoxon", kind="mergesort")
         for _, row in ordered.iterrows():
-            test_name = str(row.get("test", ""))
-            comparison = _tex_escape(row.get("comparison", ""))
-            p_val = row.get("p_value")
-            sig_raw = row.get("significant_0.05", False)
-            sig = str(sig_raw).strip().lower() in ("true", "1", "yes", "sí", "si")
-            if test_name.lower() == "friedman":
-                friedman_p = float(p_val) if _is_finite(p_val) else None
-                friedman_n = float(row.get("n_blocks")) if _is_finite(row.get("n_blocks")) else None
-            elif test_name.lower() == "wilcoxon" and _is_finite(p_val):
-                wilcoxon_ps.append(float(p_val))
-            if _is_finite(row.get("n_blocks")):
-                blocks_vals.append(int(round(float(row.get("n_blocks")))))
             vals = [
-                _tex_escape(test_name),
-                comparison,
+                _tex_escape(row.get("test", "")),
+                _tex_escape(row.get("comparison", "")),
                 _fmt_int(row.get("n_blocks")),
                 _fmt_num(row.get("statistic"), 4),
-                _fmt_p(p_val),
-                "Sí" if sig else "No",
+                _fmt_p(row.get("p_value")),
+                "---",
+                "Sí" if str(row.get("significant_0.05", False)).strip().lower() in ("true", "1", "yes", "sí", "si") else "No",
             ]
             lines.append(" & ".join(vals) + r" \\")
     else:
-        lines.append(r"\multicolumn{6}{c}{Datos no disponibles (n/d)} \\")
+        lines.append(r"\multicolumn{7}{c}{Datos no disponibles (n/d)} \\")
     lines += [
         r"\hline",
         r"\end{tabular}",
         r"\par\smallskip",
         r"\begin{minipage}{0.97\linewidth}",
         r"\footnotesize\textit{Notas:} Panel A: 12 puntos del barrido de pesos para A/B/C; el frente ordena por "
-        r"Macro F1 de \textbf{Validation} (no Test), con seed=10 y fold=1, por lo que no crece con \texttt{full}. "
-        r"Panel B: ",
-    ]
-    if friedman_p is not None:
-        lines.append(
-            f"Friedman global $\\chi^2$ con $p$ = {_fmt_p(friedman_p)} "
-            + (r"detecta diferencias globales ($p<0.05$). " if friedman_p < 0.05 else r"no alcanza 0.05. ")
-        )
-    else:
-        lines.append(r"Friedman no disponible (n/d). ")
-    if wilcoxon_ps:
-        n_sig = sum(1 for p in wilcoxon_ps if p < 0.05)
-        min_p = _fmt_p(min(wilcoxon_ps), math_wrap=False)
-        max_p = _fmt_p(max(wilcoxon_ps), math_wrap=False)
-        if n_sig == 0:
-            lines.append(
-                f"Ninguno de los {len(wilcoxon_ps)} contrastes Wilcoxon pareados alcanza 0.05 "
-                f"($p\\in[{min_p},{max_p}]$). "
-            )
-        else:
-            lines.append(
-                f"{n_sig} de {len(wilcoxon_ps)} contrastes Wilcoxon pareados alcanzan 0.05 "
-                f"($p\\in[{min_p},{max_p}]$). "
-            )
-    if blocks_vals:
-        unique_b = sorted(set(blocks_vals))
-        b_txt = str(unique_b[0]) if len(unique_b) == 1 else f"{unique_b[0]}--{unique_b[-1]}"
-        lines.append(
-            f"$n$ de bloques = {b_txt}; en \\texttt{{full}} se esperan 25 bloques fold$\\times$semilla "
-            r"(frente a 5 en \texttt{standard}), lo que aumenta la potencia de Wilcoxon."
-        )
-    else:
-        lines.append(r"$n$ de bloques no disponible (n/d).")
-    lines += [
+        r"Macro F1 de \textbf{Validation} (no Test), con seed=10 y fold=1, por lo que no crece con \texttt{full}; "
+        r"6 de 12 puntos son no dominados. "
+        r"Panel B: Friedman global sobre Macro F1 de prueba en 25 bloques (7 modelos representativos y sensibilidad "
+        r"sobre los 16); Wilcoxon pareado por bloque (seed,fold) sobre la familia principal de 11 contrastes. "
+        r"$p_{\mathrm{Holm}}$ aplica Holm--Bonferroni dentro de esa familia de 11; los valores $p$ se reportan como "
+        r"desigualdad cuando son indistinguibles de cero y nunca como $p=0$. "
+        r"El contraste GA+ANFIS (C) vs. GA+ANFIS (B) no alcanza 0.05 tras Holm; el resto de la familia sí. "
+        r"RF se incluye en M1 y en las pruebas; sus hojas/nodos no se interpretan como reglas ni parámetros.",
         r"\end{minipage}",
         r"\end{table*}",
         "",
@@ -2452,7 +2510,7 @@ def build_table_m3(ablation_df: Optional[pd.DataFrame], tag: str, out_path: Path
         f"% Tag de artefactos: {tag}",
         r"\begin{table*}[htbp]",
         r"\centering",
-        r"\caption{Criticidad de reglas por sistema y categoría de impacto (ablación leave-one-rule-out; referencia seed=10, un fold por sistema según notas).}",
+        r"\caption{Criticidad de reglas por sistema y categoría de impacto (ablación leave-one-rule-out; una referencia por sistema: A seed=50/fold=4, B seed=30/fold=4, C seed=40/fold=5).}",
         r"\label{tab:M3}",
         r"\scriptsize",
         r"\setlength{\tabcolsep}{4pt}",
@@ -2524,7 +2582,7 @@ def build_table_m3(ablation_df: Optional[pd.DataFrame], tag: str, out_path: Path
         r"\footnotesize\textit{Notas:} $\Delta\mathrm{F1}=\mathrm{F1}_{\mathrm{val,full}}-\mathrm{F1}_{\mathrm{val,sin\ regla}}$ "
         r"(positivo = la regla contribuye). La ablación es de referencia "
         + _tex_escape(seed_fold_txt)
-        + r" y no crece automáticamente con \texttt{full} salvo que se amplíe el código. "
+        + r" (no procede de todos los bloques fold$\times$semilla y no crece automáticamente con \texttt{full}). "
         r"La categoría \emph{Marginal/Redundante} no implica $\Delta\mathrm{F1}=0$ exacto: contiene deltas "
         r"pequeños positivos y negativos. \emph{Crítica} agrupa las reglas de mayor contribución.",
         r"\end{minipage}",
@@ -2591,11 +2649,17 @@ def run_build(args: argparse.Namespace) -> int:
     figures_dir = Path(args.figures_dir).resolve() if args.figures_dir else (output_dir / "figures" if output_dir else DEFAULT_FIGURES_DIR)
     tables_dir = Path(args.tables_dir).resolve() if args.tables_dir else (output_dir / "tables" if output_dir else DEFAULT_TABLES_DIR)
 
+    all16 = resolver.find("final_kfold_metrics_all16", ".csv")
+    new_summary = resolver.find("final_metrics_summary", ".csv")
+    friedman_new = resolver.find("final_friedman_tests_full16", ".csv")
+    wilcoxon_new = resolver.find("final_wilcoxon_holm_full16", ".csv")
     sources: Dict[str, Optional[Path]] = {
-        "kfold_by_fold": resolver.find("final_kfold_results_by_fold", ".csv"),
-        "summary_mean_std": resolver.find("final_summary_mean_std", ".csv"),
+        "kfold_by_fold": all16 or resolver.find("final_kfold_results_by_fold", ".csv"),
+        "summary_mean_std": new_summary or resolver.find("final_summary_mean_std", ".csv"),
         "pareto_front": resolver.find("final_pareto_front", ".csv"),
         "statistical_tests": resolver.find("final_statistical_tests", ".csv"),
+        "friedman_tests": friedman_new,
+        "wilcoxon_holm": wilcoxon_new,
         "rule_ablation_report": resolver.find("final_rule_ablation_report", ".csv"),
         "falsas_alarmas_por_cultivo": resolver.find("final_falsas_alarmas_por_cultivo", ".csv"),
         "permutation_importance": resolver.find("final_comparativa_permutation_importance", ".csv"),
@@ -2625,6 +2689,8 @@ def run_build(args: argparse.Namespace) -> int:
         summary = _read_csv_optional(sources["master_summary"])
     pareto = _read_csv_optional(sources["pareto_front"])
     tests = _read_csv_optional(sources["statistical_tests"])
+    friedman_df = _read_csv_optional(sources.get("friedman_tests"))
+    wilcoxon_df = _read_csv_optional(sources.get("wilcoxon_holm"))
     ablation = _read_csv_optional(sources["rule_ablation_report"])
     falsas = _read_csv_optional(sources["falsas_alarmas_por_cultivo"])
     perm = _read_csv_optional(sources["permutation_importance"])
@@ -2695,7 +2761,7 @@ def run_build(args: argparse.Namespace) -> int:
     # Master LaTeX tables (3)
     table_outputs = [
         build_table_m1(master, tag, tables_dir / "tabla_M1_comparativa_maestra.tex"),
-        build_table_m2(pareto, tests, tag, tables_dir / "tabla_M2_pareto_significancia.tex"),
+        build_table_m2(pareto, tests, tag, tables_dir / "tabla_M2_pareto_significancia.tex", friedman_df, wilcoxon_df),
         build_table_m3(ablation, tag, tables_dir / "tabla_M3_criticidad_reglas.tex"),
     ]
     for path in table_outputs:

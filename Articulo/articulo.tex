@@ -32,7 +32,7 @@
 
 % --- Gráficos ---
 \usepackage{graphicx}
-\graphicspath{{figures/}}
+\graphicspath{{../paper/iris_figures_llncs/}{figures/}}
 
 % --- Matemáticas ---
 \usepackage{amsmath,amssymb}
@@ -42,8 +42,19 @@
 \usepackage{tabularx}
 \usepackage{float}
 
-% --- Hipervínculos (ocultos para impresión) ---
+% --- Hipervínculos y metadatos anónimos (ocultos para impresión) ---
 \usepackage[hidelinks]{hyperref}
+\hypersetup{
+  hidelinks,
+  pdftitle={Sistema neuro-difuso híbrido optimizado con algoritmos genéticos para la recomendación interpretable de cultivos},
+  pdfauthor={},
+  pdfsubject={COMIA 2027},
+  pdfkeywords={computación flexible, sistemas difusos, redes neuronales, algoritmos genéticos, ANFIS, PyGAD, recomendación de cultivos, XAI},
+  pdfcreator={},
+  pdfproducer={}
+}
+\pdfinfoomitdate=1
+\pdftrailerid{}
 
 % ============================================================================
 \begin{document}
@@ -65,16 +76,11 @@
 \input{src/secciones/seccion6_conclusiones}
 
 % ----------------------------------------------------------------------------
-% AGRADECIMIENTOS Y DECLARACIÓN DE INTERESES (entorno credits de LLNCS)
+% DECLARACIÓN DE INTERESES (créditos anonimizados para revisión doble ciega)
 % ----------------------------------------------------------------------------
 \begin{credits}
-\subsubsection{\ackname}
-Los autores agradecen a la Universidad Tecnológica de la Mixteca el soporte
-logístico para el desarrollo de este proyecto. <PENDIENTE: número de proyecto
-o beca, si aplica>.
-
 \subsubsection{\discintname}
-Los autores declaramos no tener conflictos de intereses relacionados con el
+Los autores declaran no tener conflictos de intereses relacionados con el
 contenido de este artículo.
 \end{credits}
 

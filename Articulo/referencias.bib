@@ -6,7 +6,7 @@
 % --- ANFIS (artículo fundacional) ---
 @article{jang1993anfis,
   author    = {Jang, J.-S.R.},
-  title     = {ANFIS: adaptive-network-based fuzzy inference system},
+  title     = {{ANFIS}: adaptive-network-based fuzzy inference system},
   journal   = {IEEE Transactions on Systems, Man, and Cybernetics},
   volume    = {23},
   number    = {3},
@@ -21,6 +21,7 @@
   title     = {{PyGAD}: an intuitive genetic algorithm {Python} library},
   journal   = {Multimedia Tools and Applications},
   volume    = {83},
+  number    = {20},
   pages     = {58029--58042},
   year      = {2024},
   doi       = {10.1007/s11042-023-17167-y}
@@ -74,12 +75,12 @@
 
 % --- Dataset Crop Recommendation ---
 @misc{cropdataset,
-  author       = {{Indian Institute of Food, Agriculture and Forestry / ICAR} and {Kaggle}},
+  author       = {Bhagat, Madhura Atmaram},
   title        = {Crop Recommendation Dataset},
-  year         = {2020},
-  howpublished = {Repositorio en l{\'i}nea},
-  url          = {https://www.kaggle.com/datasets/atharvaingle/crop-recommendation-dataset},
-  note         = {2\,200 registros, 7 variables edafoclim{\'a}ticas, 22 clases balanceadas. Accessado: dic 2026}
+  year         = {2024},
+  howpublished = {Kaggle},
+  url          = {https://www.kaggle.com/datasets/madhuraatmarambhagat/crop-recommendation-dataset},
+  note         = {2\,200 registros, 7 variables edafoclim{\'a}ticas, 22 clases balanceadas. Accedido: dic. 2026}
 }
 
 % --- Trabajo relacionado: ANFIS--SVM optimizado con Puma ---
@@ -105,4 +106,133 @@
   address   = {Singapore},
   year      = {2021},
   doi       = {10.1007/978-981-15-7834-2_6}
+}
+
+% --- Random Forest (bosques aleatorios) ---
+@article{breiman2001randomforest,
+  author    = {Breiman, Leo},
+  title     = {Random Forests},
+  journal   = {Machine Learning},
+  volume    = {45},
+  number    = {1},
+  pages     = {5--32},
+  year      = {2001},
+  doi       = {10.1023/A:1010933404324}
+}
+
+% --- Comparaciones estad\'isticas m\'ultiples (Friedman y post-hoc) ---
+@article{demsar2006statistical,
+  author    = {Dem{\v{s}}ar, Janez},
+  title     = {Statistical Comparisons of Classifiers over Multiple Data Sets},
+  journal   = {Journal of Machine Learning Research},
+  volume    = {7},
+  number    = {1},
+  pages     = {1--30},
+  year      = {2006},
+  url       = {https://www.jmlr.org/papers/v7/demsar06a.html}
+}
+
+% --- Prueba de Friedman ---
+@article{friedman1937use,
+  author    = {Friedman, Milton},
+  title     = {The Use of Ranks to Avoid the Assumption of Normality Implicit in the Analysis of Variance},
+  journal   = {Journal of the American Statistical Association},
+  volume    = {32},
+  number    = {200},
+  pages     = {675--701},
+  year      = {1937},
+  doi       = {10.1080/01621459.1937.10503522}
+}
+
+% --- Prueba de Wilcoxon para muestras pareadas ---
+@article{wilcoxon1945individual,
+  author    = {Wilcoxon, Frank},
+  title     = {Individual Comparisons by Ranking Methods},
+  journal   = {Biometrics Bulletin},
+  volume    = {1},
+  number    = {6},
+  pages     = {80--83},
+  year      = {1945},
+  doi       = {10.2307/3001968}
+}
+
+% --- Coeficiente kappa de Cohen ---
+@article{cohen1960coefficient,
+  author    = {Cohen, Jacob},
+  title     = {A Coefficient of Agreement for Nominal Scales},
+  journal   = {Educational and Psychological Measurement},
+  volume    = {20},
+  number    = {1},
+  pages     = {37--46},
+  year      = {1960},
+  doi       = {10.1177/001316446002000104}
+}
+
+% --- MCC multiclase (coeficiente de correlaci\'on K-categor\'ias) ---
+@article{gorodkin2004comparing,
+  author    = {Gorodkin, J.},
+  title     = {Comparing two {K}-category assignments by a {K}-category correlation coefficient},
+  journal   = {Computational Biology and Chemistry},
+  volume    = {28},
+  number    = {5--6},
+  pages     = {367--374},
+  year      = {2004},
+  doi       = {10.1016/j.compbiolchem.2004.09.006}
+}
+
+% --- Simplificaci\'on de bases de reglas difusas ---
+@article{setnes1998similarity,
+  author    = {Setnes, M. and Babu{\v{s}}ka, R. and Kaymak, U. and van Nauta Lemke, H. R.},
+  title     = {Similarity measures in fuzzy rule base simplification},
+  journal   = {IEEE Transactions on Systems, Man, and Cybernetics, Part B (Cybernetics)},
+  volume    = {28},
+  number    = {3},
+  pages     = {376--386},
+  year      = {1998},
+  doi       = {10.1109/3477.678632}
+}
+
+% --- Optimizaci\'on gen\'etica difusa multiobjetivo ---
+@incollection{ishibuchi2009multiobjective,
+  author    = {Ishibuchi, Hisao and Nojima, Yusuke},
+  title     = {Multiobjective Genetic Fuzzy Systems},
+  booktitle = {Computational Intelligence: Collaboration, Fusion and Emergence},
+  editor    = {Mumford, Christine L. and Jain, Lakhmi C.},
+  series    = {Intelligent Systems Reference Library},
+  pages     = {131--173},
+  publisher = {Springer},
+  address   = {Berlin, Heidelberg},
+  year      = {2009},
+  doi       = {10.1007/978-3-642-01799-5_5}
+}
+
+% --- Optimizador Adam ---
+@inproceedings{kingma2015adam,
+  author    = {Kingma, Diederik P. and Ba, Jimmy},
+  title     = {Adam: A Method for Stochastic Optimization},
+  booktitle = {International Conference on Learning Representations (ICLR)},
+  year      = {2015},
+  url       = {https://arxiv.org/abs/1412.6980}
+}
+
+% --- Biblioteca scikit-learn ---
+@article{pedregosa2011scikit,
+  author    = {Pedregosa, Fabian and Varoquaux, Ga{\"e}l and Gramfort, Alexandre and Michel, Vincent and Thirion, Bertrand and Grisel, Olivier and Blondel, Mathieu and Prettenhofer, Peter and Weiss, Ron and Dubourg, Vincent and Vanderplas, Jake and Passos, Alexandre and Cournapeau, David and Brucher, Matthieu and Perrot, Matthieu and Duchesnay, {\'E}douard},
+  title     = {Scikit-learn: Machine Learning in {Python}},
+  journal   = {Journal of Machine Learning Research},
+  volume    = {12},
+  number    = {85},
+  pages     = {2825--2830},
+  year      = {2011},
+  url       = {https://jmlr.org/papers/v12/pedregosa11a.html}
+}
+
+% --- Biblioteca PyTorch ---
+@inproceedings{paszke2019pytorch,
+  author    = {Paszke, Adam and Gross, Sam and Massa, Francisco and Lerer, Adam and Bradbury, James and Chanan, Gregory and Killeen, Trevor and Lin, Zeming and Gimelshein, Natalia and Antiga, Luca and Desmaison, Alban and K{\"o}pf, Andreas and Yang, Edward and DeVito, Zach and Raison, Martin and Tejani, Alykhan and Chilamkurthy, Sasank and Steiner, Benoit and Fang, Lu and Bai, Junjie and Chintala, Soumith},
+  title     = {{PyTorch}: An Imperative Style, High-Performance Deep Learning Library},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  volume    = {32},
+  year      = {2019},
+  url       = {https://papers.nips.cc/paper_files/paper/2019/hash/bdbca288fee7f92f2bfa9f7012727740-Abstract.html}
 }

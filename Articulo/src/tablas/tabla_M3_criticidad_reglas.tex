@@ -1,8 +1,8 @@
 % Generado automáticamente por src/paper_figures.py; no editar a mano.
-% Tag de artefactos: standard
-\begin{table}[htbp]
+% Tag de artefactos: full
+\begin{table*}[htbp]
 \centering
-\caption{Criticidad de reglas por sistema y categoría de impacto (ablación leave-one-rule-out; referencia seed=10, un fold por sistema según notas).}
+\caption{Criticidad de reglas por sistema y categoría de impacto (ablación leave-one-rule-out; una referencia por sistema: A seed=50/fold=4, B seed=30/fold=4, C seed=40/fold=5).}
 \label{tab:M3}
 \scriptsize
 \setlength{\tabcolsep}{4pt}
@@ -10,19 +10,19 @@
 \hline
 Sistema & Categoría & $n$ & $\overline{\Delta\mathrm{F1}}$ & $\min\Delta\mathrm{F1}$ & $\max\Delta\mathrm{F1}$ & Top regla & Top cultivo & Top $\Delta\mathrm{F1}$ \\
 \hline
-A & Crítica & 10 & 0.0353 & 0.0158 & 0.1013 & R60 & rice & 0.1013 \\
-A & Moderada & 7 & 0.0080 & 0.0023 & 0.0097 & R39 & mothbeans & 0.0097 \\
-A & Marginal/Redundante & 16 & -0.0014 & -0.0047 & 0.0000 & R1 & apple & 0.0000 \\
-B & Crítica & 13 & 0.0349 & 0.0160 & 0.0635 & R15 & chickpea & 0.0635 \\
-B & Moderada & 16 & 0.0048 & 0.0022 & 0.0099 & R10 & blackgram & 0.0099 \\
-B & Marginal/Redundante & 15 & -0.0000 & -0.0001 & 0.0001 & R33 & cotton & 0.0001 \\
-C & Crítica & 12 & 0.0306 & 0.0115 & 0.0632 & R74 & lentil & 0.0632 \\
-C & Moderada & 17 & 0.0035 & 0.0022 & 0.0069 & R131 & pigeonpeas & 0.0069 \\
-C & Marginal/Redundante & 38 & -0.0002 & -0.0023 & 0.0000 & R149 & watermelon & 0.0000 \\
+A & Crítica & 12 & 0.0428 & 0.0137 & 0.0823 & R2 & apple & 0.0823 \\
+A & Moderada & 7 & 0.0045 & 0.0023 & 0.0092 & R19 & cotton & 0.0092 \\
+A & Marginal/Redundante & 6 & -0.0015 & -0.0023 & 0.0000 & R9 & chickpea & 0.0000 \\
+B & Crítica & 15 & 0.0421 & 0.0115 & 0.1071 & R28 & coffee & 0.1071 \\
+B & Moderada & 12 & 0.0052 & 0.0023 & 0.0093 & R106 & watermelon & 0.0093 \\
+B & Marginal/Redundante & 13 & 0.0000 & 0.0000 & 0.0000 & R1 & apple & 0.0000 \\
+C & Crítica & 12 & 0.0406 & 0.0115 & 0.1319 & R68 & kidneybeans & 0.1319 \\
+C & Moderada & 16 & 0.0059 & 0.0023 & 0.0093 & R71 & lentil & 0.0093 \\
+C & Marginal/Redundante & 27 & 0.0000 & 0.0000 & 0.0000 & R106 & muskmelon & 0.0000 \\
 \hline
 \end{tabular}
 \par\smallskip
 \begin{minipage}{0.97\linewidth}
-\footnotesize\textit{Notas:} $\Delta\mathrm{F1}=\mathrm{F1}_{\mathrm{val,full}}-\mathrm{F1}_{\mathrm{val,sin\ regla}}$ (positivo = la regla contribuye). La ablación es de referencia A: seed=10, fold=1; B/C: seed=10, fold=4 y no crece automáticamente con \texttt{full} salvo que se amplíe el código. La categoría \emph{Marginal/Redundante} no implica $\Delta\mathrm{F1}=0$ exacto: contiene deltas pequeños positivos y negativos. \emph{Crítica} agrupa las reglas de mayor contribución.
+\footnotesize\textit{Notas:} $\Delta\mathrm{F1}=\mathrm{F1}_{\mathrm{val,full}}-\mathrm{F1}_{\mathrm{val,sin\ regla}}$ (positivo = la regla contribuye). La ablación es de referencia A: seed=50, fold=4; B: seed=30, fold=4; C: seed=40, fold=5 (no procede de todos los bloques fold$\times$semilla y no crece automáticamente con \texttt{full}). La categoría \emph{Marginal/Redundante} no implica $\Delta\mathrm{F1}=0$ exacto: contiene deltas pequeños positivos y negativos. \emph{Crítica} agrupa las reglas de mayor contribución.
 \end{minipage}
-\end{table}
+\end{table*}

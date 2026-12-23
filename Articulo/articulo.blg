@@ -3,44 +3,44 @@ Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
 The top-level auxiliary file: articulo.aux
 The style file: splncs04.bst
 Database file #1: referencias.bib
-You've used 9 entries,
+You've used 20 entries,
             2850 wiz_defined-function locations,
-            666 strings with 6527 characters,
-and the built_in function-call counts, 5426 in all, are:
-= -- 471
-> -- 128
-< -- 15
-+ -- 55
-- -- 44
-* -- 351
-:= -- 668
-add.period$ -- 19
-call.type$ -- 9
-change.case$ -- 54
+            750 strings with 9225 characters,
+and the built_in function-call counts, 12875 in all, are:
+= -- 1067
+> -- 407
+< -- 33
++ -- 170
+- -- 146
+* -- 881
+:= -- 1620
+add.period$ -- 39
+call.type$ -- 20
+change.case$ -- 143
 chr.to.int$ -- 0
-cite$ -- 9
-duplicate$ -- 486
-empty$ -- 485
-format.name$ -- 50
-if$ -- 1201
+cite$ -- 20
+duplicate$ -- 1127
+empty$ -- 1100
+format.name$ -- 157
+if$ -- 2793
 int.to.chr$ -- 0
-int.to.str$ -- 9
-missing$ -- 94
-newline$ -- 33
-num.names$ -- 18
-pop$ -- 155
+int.to.str$ -- 20
+missing$ -- 232
+newline$ -- 66
+num.names$ -- 42
+pop$ -- 376
 preamble$ -- 1
-purify$ -- 40
+purify$ -- 112
 quote$ -- 0
-skip$ -- 169
+skip$ -- 362
 stack$ -- 0
-substring$ -- 343
-swap$ -- 298
-text.length$ -- 15
+substring$ -- 742
+swap$ -- 714
+text.length$ -- 33
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 36
+type$ -- 80
 warning$ -- 0
-while$ -- 47
-width$ -- 10
-write$ -- 113
+while$ -- 108
+width$ -- 22
+write$ -- 242

@@ -1,0 +1,9 @@
+test,comparison,n_blocks,statistic,p_value,significant_0.05
+Wilcoxon,MLP Base vs GA+ANN,25,2.0,0.0,True
+Wilcoxon,FIS Puro (A) vs GA+FIS (A),25,37.0,0.000733,True
+Wilcoxon,ANFIS sin GA (A) vs GA+ANFIS (A),25,0.0,0.0,True
+Wilcoxon,FIS Puro (B) vs GA+FIS (B),25,0.0,0.0,True
+Wilcoxon,ANFIS sin GA (B) vs GA+ANFIS (B),25,32.0,0.000445,True
+Wilcoxon,FIS Puro (C) vs GA+FIS (C),25,0.0,0.0,True
+Wilcoxon,ANFIS sin GA (C) vs GA+ANFIS (C),25,22.5,0.000165,True
+Friedman,MLP Base / GA+ANN / FIS Puro (B) / GA+FIS (B) / ANFIS sin GA (B) / GA+ANFIS (B),25,109.016,0.0,True

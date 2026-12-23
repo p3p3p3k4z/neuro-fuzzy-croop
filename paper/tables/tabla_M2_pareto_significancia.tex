@@ -1,0 +1,52 @@
+% Generado automáticamente por src/paper_figures.py; no editar a mano.
+% Tag de artefactos: full
+\begin{table*}[htbp]
+\centering
+\caption{Compromiso y significancia: (A) frente de Pareto en Validation (seed=10, fold=1; 12 puntos) y (B) Friedman global con RF y Wilcoxon pareado con corrección de Holm--Bonferroni (n=25 bloques).}
+\label{tab:M2}
+\scriptsize
+\textbf{Panel A --- Frente de Pareto (Macro F1 Validation; seed=10, fold=1)}\\[2pt]
+\begin{tabular}{@{}llrrrrrrr@{}}
+\hline
+Sistema & Pesos & Seed & Fold & Reglas act. & Macro F1 Val. & Macro F1 Test & Parámetros & Pareto \\
+\hline
+A & 0.90/0.05/0.05 & 10 & 1 & 33 & 0.9840 & 0.9886 & 5850 & Sí \\
+A & 0.75/0.15/0.10 & 10 & 1 & 26 & 0.9794 & 0.9886 & 4618 & Sí \\
+A & 0.60/0.25/0.15 & 10 & 1 & 25 & 0.9656 & 0.9679 & 4442 & No \\
+A & 0.50/0.35/0.15 & 10 & 1 & 25 & 0.9702 & 0.9772 & 4442 & Sí \\
+B & 0.90/0.05/0.05 & 10 & 1 & 49 & 0.9863 & 0.9748 & 8694 & No \\
+B & 0.75/0.15/0.10 & 10 & 1 & 38 & 0.9841 & 0.9748 & 6758 & Sí \\
+B & 0.60/0.25/0.15 & 10 & 1 & 33 & 0.9773 & 0.9728 & 5878 & No \\
+B & 0.50/0.35/0.15 & 10 & 1 & 34 & 0.9726 & 0.9793 & 6054 & No \\
+C & 0.90/0.05/0.05 & 10 & 1 & 73 & 0.9886 & 0.9794 & 12946 & No \\
+C & 0.75/0.15/0.10 & 10 & 1 & 63 & 0.9955 & 0.9795 & 11186 & Sí \\
+C & 0.60/0.25/0.15 & 10 & 1 & 48 & 0.9909 & 0.9817 & 8546 & Sí \\
+C & 0.50/0.35/0.15 & 10 & 1 & 44 & 0.9772 & 0.9864 & 7842 & No \\
+\hline
+\end{tabular}
+\par\bigskip
+\textbf{Panel B --- Friedman global y Wilcoxon pareado + Holm (16 modelos; n=25)}\\[2pt]
+\begin{tabular}{@{}llrrrrr@{}}
+\hline
+Prueba & Comparación & $n$ & Estadístico & $p$ & $p_{\mathrm{Holm}}$ & $<0.05$ \\
+\hline
+Friedman & 7 modelos (MLP Base, GA+ANN, RF, FIS B, GA+FIS B, ANFIS B, GA+ANFIS B) & 25 & 138.051 & $2.58\times 10^{-27}$ & --- & Sí \\
+Friedman & 16 modelos (Cuadro~\ref{tab:M1}) & 25 & 351.708 & $9.23\times 10^{-66}$ & --- & Sí \\
+Wilcoxon & MLP Base vs GA+ANN & 25 & 2.0 & $1.79\times 10^{-7}$ & $1.25\times 10^{-6}$ & Sí \\
+Wilcoxon & FIS Puro (A) vs GA+FIS (A) & 25 & 37.0 & $3.29\times 10^{-4}$ & $9.87\times 10^{-4}$ & Sí \\
+Wilcoxon & ANFIS sin GA (A) vs GA+ANFIS (A) & 25 & 0.0 & $5.96\times 10^{-8}$ & $6.56\times 10^{-7}$ & Sí \\
+Wilcoxon & FIS Puro (B) vs GA+FIS (B) & 25 & 0.0 & $5.96\times 10^{-8}$ & $6.56\times 10^{-7}$ & Sí \\
+Wilcoxon & ANFIS sin GA (B) vs GA+ANFIS (B) & 25 & 32.0 & $1.62\times 10^{-4}$ & $6.49\times 10^{-4}$ & Sí \\
+Wilcoxon & FIS Puro (C) vs GA+FIS (C) & 25 & 0.0 & $5.96\times 10^{-8}$ & $6.56\times 10^{-7}$ & Sí \\
+Wilcoxon & ANFIS sin GA (C) vs GA+ANFIS (C) & 25 & 22.0 & $3.19\times 10^{-5}$ & $1.92\times 10^{-4}$ & Sí \\
+Wilcoxon & Decision Tree vs GA+ANFIS (C) & 25 & 53.0 & 0.00225526 & 0.00451052 & Sí \\
+Wilcoxon & Random Forest vs Decision Tree & 25 & 1.5 & $3.27\times 10^{-5}$ & $1.92\times 10^{-4}$ & Sí \\
+Wilcoxon & Random Forest vs GA+ANFIS (C) & 25 & 0.0 & $5.96\times 10^{-8}$ & $6.56\times 10^{-7}$ & Sí \\
+Wilcoxon & GA+ANFIS (C) vs GA+ANFIS (B) & 25 & 123.0 & 0.299612 & 0.299612 & No \\
+\hline
+\end{tabular}
+\par\smallskip
+\begin{minipage}{0.97\linewidth}
+\footnotesize\textit{Notas:} Panel A: 12 puntos del barrido de pesos para A/B/C; el frente ordena por Macro F1 de \textbf{Validation} (no Test), con seed=10 y fold=1, por lo que no crece con \texttt{full}; 6 de 12 puntos son no dominados. Panel B: Friedman global sobre Macro F1 de prueba en 25 bloques (7 modelos representativos y sensibilidad sobre los 16); Wilcoxon pareado por bloque (seed,fold) sobre la familia principal de 11 contrastes. $p_{\mathrm{Holm}}$ aplica Holm--Bonferroni dentro de esa familia de 11; los valores $p$ se reportan como desigualdad cuando son indistinguibles de cero y nunca como $p=0$. El contraste GA+ANFIS (C) vs. GA+ANFIS (B) no alcanza 0.05 tras Holm; el resto de la familia sí. RF se incluye en M1 y en las pruebas; sus hojas/nodos no se interpretan como reglas ni parámetros.
+\end{minipage}
+\end{table*}

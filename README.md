@@ -16,15 +16,19 @@ Sistema híbrido de **Computación Flexible** que integra **Redes Neuronales**, 
   - `explainability.py` — Curvas de convergencia, MFs antes/después, extracción de reglas y Frente de Pareto.
   - `coverage.py` — Cobertura por cultivo: reglas activas por clase, clases sin cubrir y reparación con prioridad de clúster.
   - `final_experiments.py` — K-Fold estratificado, GA sobre ANN/FIS/ANFIS A/B/C, barrido Pareto y tests de Wilcoxon/Friedman.
-  - `final_figures.py` — Las cuatro figuras de la entrega final en lenguaje llano: precisión por modelo, coste de simplificar, mapa de cobertura por cultivo y convergencia del GA.
+  - `final_figures.py` — Las figuras de la entrega final en lenguaje llano: precisión por modelo, coste de simplificar, mapa de cobertura por cultivo y convergencia del GA.
+  - `final_audit.py` — Reconstrucción determinista desde cromosomas guardados, compuerta de fidelidad histórica (con tolerancias por plataforma) y los cinco módulos de auditoría post-hoc.
+  - `master_table.py` — Enriquece la tabla maestra con Accuracy verificada y columnas normalizadas.
+  - `paper_figures.py` — Genera las figuras del paper (8 principales + 3 de rigor en PDF/SVG/PNG 300 dpi) y las 3 tablas maestras LaTeX a partir de los artefactos con tag.
   - `run_final_experiments.py` — Orquestador CLI con modos `fast`, `standard` y `full`, checkpoints reanudables y tablas `final_*`.
 - `docs/`: Documentación pedagógica y técnica (ver índice abajo).
 - `data/`: Dataset original (`Crop_recommendation.csv`) y particiones fijas (`train.csv`, `val.csv`, `test.csv`).
-- `results/` y `figures/`: Métricas (`.csv`, `.json`), reglas extraídas (`.txt`), SHAP, matrices de confusión y gráficas. Las figuras se separan por entrega: `figures/avance1/` y `figures/avance2/`.
+- `results/` y `figures/`: Métricas (`.csv`, `.json`), reglas extraídas (`.txt`), SHAP, matrices de confusión y gráficas. Las figuras se separan por entrega: `figures/avance1/`, `figures/avance2/` y `figures/final/`. La corrida oficial `full` escribe sus artefactos con sufijo `_full` (p. ej. `final_runs_full.json`, `final_*_full.csv`).
+- `paper/`: Figuras del paper (`paper/figures/`, 8 principales + 3 de rigor en PDF/SVG/PNG) y tablas maestras LaTeX (`paper/tables/`, M1–M3), generadas con `src/paper_figures.py --tag full`.
 - `01_entrega1_EDA_modelos_base.ipynb`: Libreta completada de la Fase 1 (EDA, universos $U$ y baselines).
 - `02_avance2_mlp_fis_anfis.ipynb`: Libreta autocontenida del Avance 2 (MLP, FIS, ANFIS y PyGAD).
-- `03_entrega_final_kfold_multiseed.ipynb`: Libreta de la entrega final (K-Fold, multi-semilla, Pareto y tests estadísticos). Importa los módulos de `src/`.
-- `Proyecto_Final_Computacion_Flexible.ipynb`: **Libreta unificada de entrega**. Reúne las tres etapas en un solo recorrido reproducible (Parte I: EDA y modelos base; Parte II: MLP, FIS, ANFIS y primer GA; Parte III: cobertura, K-Fold, Pareto y tests). Ejecutada con 0 errores: 84 celdas (45 de código) y 43 figuras.
+- `03_entrega_final_kfold_multiseed.ipynb`: Libreta de la entrega final (K-Fold, multi-semilla, Pareto y tests estadísticos). **Autónoma para la nube**: embebe un snapshot de `src/`, arranca en modo `full`, tiene checkpoint reanudable con respaldo opcional a Google Drive y se ejecuta en Colab/Kaggle sin terminal ni `uv`; el dataset (`Crop_recommendation.csv`) se sube aparte. 53 celdas (31 de código).
+- `Proyecto_Final_Computacion_Flexible.ipynb`: **Libreta unificada de entrega**. Reúne las tres etapas en un solo recorrido reproducible (Parte I: EDA y modelos base; Parte II: MLP, FIS, ANFIS y primer GA; Parte III: cobertura, K-Fold, Pareto y tests). También trae el bootstrap autónomo para la nube (snapshot embebido + instalación de dependencias). 117 celdas (64 de código).
 
 ---
 
@@ -81,7 +85,41 @@ En el Avance 2, el mejor cromosoma conservó 43 de 110 reglas y dejó `rice`, `j
 | GA+ANFIS (B) | 5 términos | 44.2 ± 4.6 | 0.9627 ± 0.0081 | 0.9625 ± 0.0078 | 7,849 ± 813 | 0.0010 |
 | GA+ANFIS (C) | 7 términos | 71.4 ± 9.2 | 0.9509 ± 0.0135 | 0.9506 ± 0.0139 | 12,664 ± 1,615 | 0.0012 |
 
-> El presupuesto oficial (`--mode full`: 5 semillas, `pop=30`, `gen=50`) está implementado y disponible; la tabla corresponde al modo `standard` (5 folds, 1 semilla, `pop/gen=15`) que ejecuta el cuaderno `03` para ser reproducible en un portátil. Los tests de Wilcoxon con 5 pares no alcanzan significancia (p = 0.0625); Friedman sí detecta diferencias globales (p = 0.000383).
+> La tabla anterior corresponde al modo `standard` (5 folds, 1 semilla, `pop/gen=15`) que ejecuta el cuaderno `03` para ser reproducible en un portátil. Los tests de Wilcoxon con 5 pares no alcanzan significancia (p = 0.0625); Friedman sí detecta diferencias globales (p = 0.000383). **El presupuesto oficial `full` ya se ejecutó por completo**; sus resultados definitivos están en la siguiente sección.
+
+### Corrida oficial `full` — resultados definitivos (389/389)
+
+El presupuesto oficial (`--mode full --tag full`: 5 folds × 5 semillas `[10, 20, 30, 40, 50]`, `pop=30`, `gen=50`, 30 épocas finales) **está completo**: 389 runs (375 principales + 12 Pareto + 1 Coverage Ablation + 1 Rule Ablation), checkpoint reanudable y compuerta de fidelidad histórica superada (desviación máxima `0.0000`). El análisis completo, la verificación de valores y las observaciones honestas están en [docs/16 — Análisis de la corrida `full`](docs/16_analisis_resultados_full.md).
+
+Media ± desviación en Test (n = 25 por configuración), de `results/final_summary_mean_std_full.csv`:
+
+| Modelo | Accuracy | Macro F1 | Reglas activas | Parámetros | Inferencia (ms/muestra) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Árbol de Decisión | **0.9829** ± 0.0042 | **0.9829** ± 0.0042 | 34 hojas | 34 | 0.0005 |
+| GA+ANFIS (C) | 0.9778 ± 0.0078 | 0.9778 ± 0.0078 | 54.5 ± 3.8 | 9,694 ± 672 | 0.0034 |
+| GA+ANFIS (B) | 0.9762 ± 0.0063 | 0.9761 ± 0.0064 | 38.8 ± 2.4 | 6,892 ± 429 | 0.0028 |
+| GA+ANN | 0.9760 ± 0.0081 | 0.9757 ± 0.0084 | — | 2,216 ± 1,272 | 0.0009 |
+| GA+ANFIS (A) | 0.9743 ± 0.0069 | 0.9740 ± 0.0071 | 26.4 ± 1.3 | 4,688 ± 233 | 0.0022 |
+| ANFIS sin GA (B) | 0.9678 ± 0.0063 | 0.9674 ± 0.0064 | 110 | 19,430 | 0.0057 |
+| MLP Base | 0.9480 ± 0.0099 | 0.9475 ± 0.0099 | — | 3,318 | 0.0007 |
+| FIS Puro (B) | 0.9297 ± 0.0084 | 0.9286 ± 0.0087 | 110 | 2,490 | 0.0113 |
+| GA+FIS (B) | 0.8604 ± 0.0325 | 0.8551 ± 0.0353 | 53.1 ± 7.8 | 1,238 ± 172 | 0.0052 |
+
+Puntos clave (declarados con honestidad en docs/16):
+
+- **GA+ANFIS mejora a su propia línea base y poda 60–65 % de las reglas** (Wilcoxon p < 0.001 en A, B y C) conservando ~35 % de los parámetros. Es la contribución central del proyecto.
+- **El Árbol de Decisión sigue liderando en rendimiento bruto** (0.9829). La contribución de los modelos difusos es la interpretabilidad regla a regla + la mejora significativa sobre el ANFIS sin GA, no superar al árbol en F1.
+- **GA+FIS es un resultado negativo significativo** (ΔF1 entre −0.031 y −0.085): el GA aporta en la fase de consecuentes (ANFIS), no en la antecedente estática de un FIS puro.
+- Coste computacional: ~67 h acumuladas de entrenamiento, de las cuales ≈84 % corresponde al GA de ANFIS.
+- Métricas de rigor (κ/MCC) solo exactas para el Sistema B: FIS Puro B κ=0.9264, ANFIS sin GA B κ=0.9663, **GA+ANFIS B κ=0.9750**.
+
+Las figuras y tablas LaTeX del paper se generan con:
+
+```bash
+uv run python src/paper_figures.py --tag full
+# Escribe paper/figures/ (8 principales + 3 de rigor × pdf/svg/png 300 dpi)
+# y paper/tables/ (tabla M1 comparativa maestra, M2 Pareto/significancia, M3 criticidad de reglas).
+```
 
 ---
 
@@ -157,17 +195,22 @@ uv run python run_final_experiments.py --mode full --tag full
 
 Cada modelo se guarda en `results/final_runs_<tag>.json`; si el proceso se interrumpe, el mismo comando reanuda desde el último modelo completado (`--force` reinicia desde cero).
 
-Salidas principales:
+Salidas principales (nombres canónicos del modo `standard`; la corrida `full`
+escribe las mismas tablas con sufijo `_full`, p. ej. `final_summary_mean_std_full.csv`):
 
 - `results/final_kfold_results_by_fold.csv` — métricas por fold y semilla.
 - `results/final_summary_mean_std.csv` — resumen $\mu \pm \sigma$.
+- `results/final_master_summary.csv` — tabla maestra (Accuracy, F1, reglas, parámetros, tiempo, memoria).
 - `results/final_class_coverage_report.csv` — reglas activas y F1 por cultivo.
 - `results/final_pareto_front.csv` — barrido de pesos y puntos no dominados.
 - `results/final_statistical_tests.csv` — Wilcoxon pareado y Friedman global.
+- `results/final_comparativa_permutation_importance.csv` — importancia por permutación (5 modelos).
+- `results/final_rule_ablation_report.csv` — criticidad leave-one-rule-out de las reglas GA+ANFIS.
 - `figures/final/final_kfold_boxplot_f1.png`
 - `figures/final/final_pareto_front_ABC.png`
 - `figures/final/final_class_coverage_rice_jute.png`
 - `figures/final/final_ga_convergence_multiseed.png`
+- `paper/figures/` y `paper/tables/` — figuras del paper y tablas LaTeX (con `src/paper_figures.py --tag full`).
 
 El modo heredado `uv run python -m src.ga_optimizer --systems A B C --seeds 10 20 30 40 50 --pop 30 --gen 50` sigue disponible para reproducir la corrida del Avance 2.
 
@@ -178,7 +221,7 @@ El modo heredado `uv run python -m src.ga_optimizer --systems A B C --seeds 10 2
 - [x] Algoritmo Genético: cromosoma de 3 bloques, función de aptitud multiobjetivo, operadores genéticos, justificación de qué se optimiza (PyGAD).
 - [x] Interpretabilidad preliminar: reglas difusas extraídas, gráficas de MFs antes/después, SHAP del MLP.
 - [x] Resultados preliminares comparativos: métricas en Test para modelo base, MLP, FIS, ANFIS sin GA, ANFIS + PyGAD (modo rápido).
-- [ ] Evidencia Fase 2: código funcional, experimentos, gráficas de entrenamiento, evolución del fitness, evidencia de interpretabilidad (pendiente corridas completas de 5 semillas).
+- [x] Evidencia Fase 2: código funcional, experimentos, gráficas de entrenamiento, evolución del fitness y evidencia de interpretabilidad. Corrida completa de 5 semillas ejecutada (`--mode full`, 389/389 runs).
 
 ### Requisitos del Bloque 4 (entrega final)
 
@@ -187,7 +230,8 @@ El modo heredado `uv run python -m src.ga_optimizer --systems A B C --seeds 10 2
 - [x] GA sobre ANN (8 genes), FIS puro (`14·M + R` genes) y ANFIS A/B/C (111/183/255 genes).
 - [x] Barrido Pareto con los cuatro juegos de pesos y tests de Wilcoxon/Friedman.
 - [x] Cuaderno `03_entrega_final_kfold_multiseed.ipynb` ejecutado con 0 errores y `nbformat.validate` limpio.
-- [x] Modo `full` implementado (`pop=30`, `gen=50`, semillas `10, 20, 30, 40, 50`) y reanudable por checkpoint.
+- [x] Modo `full` **ejecutado por completo** (`pop=30`, `gen=50`, semillas `10, 20, 30, 40, 50`; 389/389 runs), reanudable por checkpoint y con la compuerta de fidelidad histórica superada (desviación máxima `0.0000`).
+- [x] Figuras y tablas del paper generadas (`src/paper_figures.py --tag full` → `paper/figures/` + `paper/tables/`).
 
 ---
 
@@ -208,3 +252,10 @@ El modo heredado `uv run python -m src.ga_optimizer --systems A B C --seeds 10 2
 12. [12 — Decisión técnica: por qué no se usa `scikit-fuzzy`](docs/12_decision_skfuzzy_vs_pytorch.md)
 13. [13 — Origen de las reglas difusas: K-Means paso a paso](docs/13_origen_reglas_kmeans.md)
 14. [14 — Entrega Final: K-Fold Estratificado, Cobertura Garantizada y Auditoría Post-hoc](docs/14_entrega_final_kfold_auditoria.md)
+15. [15 — Curaduría de Figuras para el Reporte Técnico Final](docs/15_curaduria_figuras_reporte.md)
+16. [16 — Análisis de la Corrida Oficial `full` (389/389) y Verificación de Valores](docs/16_analisis_resultados_full.md)
+
+Planes y auditorías complementarias:
+
+- [Plan de auditoría del paper](docs/paper_audit_plan.md)
+- [Plan de correcciones D1–D28](docs/plan_correcciones_D1_D28.md)

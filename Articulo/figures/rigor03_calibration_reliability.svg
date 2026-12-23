@@ -6,7 +6,7 @@
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-12-20T16:33:55.936442</dc:date>
+    <dc:date>2026-12-23T09:15:21.950409</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -965,8 +965,8 @@ z
      <use xlink:href="#DejaVuSans-12" transform="translate(1177.453125 0)"/>
      <use xlink:href="#DejaVuSans-47" transform="translate(1211.140625 0)"/>
     </g>
-    <!-- Hook requerido: results/final_calibration_standard.csv -->
-    <g style="fill: #333333" transform="translate(136.101289 178.187797) scale(0.095 -0.095)">
+    <!-- Hook requerido: results/final_calibration_full.csv -->
+    <g style="fill: #333333" transform="translate(149.848828 178.187797) scale(0.095 -0.095)">
      <defs>
       <path id="DejaVuSans-2b" d="M 628 4666 
 L 1259 4666 
@@ -1124,18 +1124,14 @@ z
      <use xlink:href="#DejaVuSans-52" transform="translate(1873.90625 0)"/>
      <use xlink:href="#DejaVuSans-51" transform="translate(1935.09375 0)"/>
      <use xlink:href="#DejaVuSans-42" transform="translate(1998.46875 0)"/>
-     <use xlink:href="#DejaVuSans-56" transform="translate(2048.46875 0)"/>
-     <use xlink:href="#DejaVuSans-57" transform="translate(2100.5625 0)"/>
-     <use xlink:href="#DejaVuSans-44" transform="translate(2139.765625 0)"/>
-     <use xlink:href="#DejaVuSans-51" transform="translate(2201.046875 0)"/>
-     <use xlink:href="#DejaVuSans-47" transform="translate(2264.421875 0)"/>
-     <use xlink:href="#DejaVuSans-44" transform="translate(2327.90625 0)"/>
-     <use xlink:href="#DejaVuSans-55" transform="translate(2389.1875 0)"/>
-     <use xlink:href="#DejaVuSans-47" transform="translate(2428.546875 0)"/>
-     <use xlink:href="#DejaVuSans-11" transform="translate(2492.03125 0)"/>
-     <use xlink:href="#DejaVuSans-46" transform="translate(2523.8125 0)"/>
-     <use xlink:href="#DejaVuSans-56" transform="translate(2578.796875 0)"/>
-     <use xlink:href="#DejaVuSans-59" transform="translate(2630.890625 0)"/>
+     <use xlink:href="#DejaVuSans-49" transform="translate(2048.46875 0)"/>
+     <use xlink:href="#DejaVuSans-58" transform="translate(2083.671875 0)"/>
+     <use xlink:href="#DejaVuSans-4f" transform="translate(2147.046875 0)"/>
+     <use xlink:href="#DejaVuSans-4f" transform="translate(2174.828125 0)"/>
+     <use xlink:href="#DejaVuSans-11" transform="translate(2202.609375 0)"/>
+     <use xlink:href="#DejaVuSans-46" transform="translate(2234.390625 0)"/>
+     <use xlink:href="#DejaVuSans-56" transform="translate(2289.375 0)"/>
+     <use xlink:href="#DejaVuSans-59" transform="translate(2341.46875 0)"/>
     </g>
     <!-- Esquema: model, y_true, prob_&lt;clase&gt;...  (o model, y_true, y_pred, prob) -->
     <g style="fill: #333333" transform="translate(88.456562 192.912797) scale(0.095 -0.095)">

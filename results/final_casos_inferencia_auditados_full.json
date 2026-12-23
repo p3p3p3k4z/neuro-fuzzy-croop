@@ -1,0 +1,272 @@
+[
+  {
+    "sample_idx": 424,
+    "true_crop": "coffee",
+    "features": {
+      "N": "120.0",
+      "P": "23.0",
+      "K": "28.0",
+      "temperature": "25.673243",
+      "humidity": "51.290436",
+      "ph": "6.877799",
+      "rainfall": "196.27364"
+    },
+    "fis_b": {
+      "prediction": "coffee",
+      "correct": true,
+      "confidence": 0.11441104859113693,
+      "margin": 0.07218298316001892,
+      "top5_scores": {
+        "coffee": 0.9982,
+        "jute": 0.0014,
+        "maize": 0.0004,
+        "rice": 0.0,
+        "cotton": 0.0
+      }
+    },
+    "anfis_b": {
+      "prediction": "coffee",
+      "correct": true,
+      "confidence": 0.9833557605743408,
+      "margin": 0.9778304696083069,
+      "top5_logits": {
+        "coffee": 6.9819,
+        "jute": 1.8003,
+        "maize": -0.0889,
+        "banana": -0.4634,
+        "mango": -0.468
+      }
+    },
+    "ga_anfis_b": {
+      "prediction": "coffee",
+      "correct": true,
+      "confidence": 0.9991598129272461,
+      "margin": 0.9985542893409729,
+      "memberships": {
+        "N": {
+          "Muy Bajo": 0.0,
+          "Bajo": 0.057,
+          "Medio": 0.4316,
+          "Alto": 0.9696,
+          "Muy Alto": 0.5812
+        },
+        "P": {
+          "Muy Bajo": 0.9786,
+          "Bajo": 0.494,
+          "Medio": 0.2374,
+          "Alto": 0.2238,
+          "Muy Alto": 0.0
+        },
+        "K": {
+          "Muy Bajo": 0.295,
+          "Bajo": 0.7188,
+          "Medio": 0.1616,
+          "Alto": 0.0,
+          "Muy Alto": 0.1462
+        },
+        "temperature": {
+          "Muy Bajo": 0.0356,
+          "Bajo": 0.976,
+          "Medio": 0.9703,
+          "Alto": 0.8256,
+          "Muy Alto": 0.0001
+        },
+        "humidity": {
+          "Muy Bajo": 0.6021,
+          "Bajo": 0.9768,
+          "Medio": 0.8564,
+          "Alto": 0.0518,
+          "Muy Alto": 0.0
+        },
+        "ph": {
+          "Muy Bajo": 0.3007,
+          "Bajo": 0.9823,
+          "Medio": 0.7678,
+          "Alto": 0.5093,
+          "Muy Alto": 0.0
+        },
+        "rainfall": {
+          "Muy Bajo": 0.0,
+          "Bajo": 0.6024,
+          "Medio": 0.9993,
+          "Alto": 0.1784,
+          "Muy Alto": 0.2846
+        }
+      },
+      "top5_active_rules": [
+        {
+          "rule_id": 28,
+          "crop": "coffee",
+          "w_bar": 0.5875,
+          "rule_text": "SI N=Alto Y P=Bajo Y K=Bajo Y temperature=Medio Y humidity=Medio Y ph=Medio Y rainfall=Medio ENTONCES coffee"
+        },
+        {
+          "rule_id": 26,
+          "crop": "coffee",
+          "w_bar": 0.2411,
+          "rule_text": "SI N=Alto Y P=Bajo Y K=Muy Bajo Y temperature=Medio Y humidity=Medio Y ph=Medio Y rainfall=Medio ENTONCES coffee"
+        },
+        {
+          "rule_id": 18,
+          "crop": "chickpea",
+          "w_bar": 0.0536,
+          "rule_text": "SI N=Medio Y P=Medio Y K=Bajo Y temperature=Bajo Y humidity=Muy Bajo Y ph=Medio Y rainfall=Bajo ENTONCES chickpea"
+        },
+        {
+          "rule_id": 100,
+          "crop": "rice",
+          "w_bar": 0.0202,
+          "rule_text": "SI N=Medio Y P=Bajo Y K=Bajo Y temperature=Medio Y humidity=Alto Y ph=Bajo Y rainfall=Medio ENTONCES rice"
+        },
+        {
+          "rule_id": 41,
+          "crop": "jute",
+          "w_bar": 0.0158,
+          "rule_text": "SI N=Medio Y P=Bajo Y K=Bajo Y temperature=Medio Y humidity=Alto Y ph=Medio Y rainfall=Medio ENTONCES jute"
+        }
+      ],
+      "top5_logits": {
+        "coffee": 10.0097,
+        "chickpea": 2.6011,
+        "maize": 1.0086,
+        "mango": 0.5648,
+        "jute": -2.0057
+      }
+    }
+  },
+  {
+    "sample_idx": 435,
+    "true_crop": "coffee",
+    "features": {
+      "N": "95.0",
+      "P": "37.0",
+      "K": "35.0",
+      "temperature": "27.313171",
+      "humidity": "68.42334",
+      "ph": "6.3483377",
+      "rainfall": "192.42882"
+    },
+    "fis_b": {
+      "prediction": "coffee",
+      "correct": true,
+      "confidence": 0.07348982244729996,
+      "margin": 0.011221721768379211,
+      "top5_scores": {
+        "coffee": 0.5359,
+        "jute": 0.3702,
+        "rice": 0.093,
+        "cotton": 0.0005,
+        "maize": 0.0003
+      }
+    },
+    "anfis_b": {
+      "prediction": "coffee",
+      "correct": true,
+      "confidence": 0.9348828792572021,
+      "margin": 0.9038327932357788,
+      "top5_logits": {
+        "coffee": 5.8356,
+        "jute": 2.4308,
+        "papaya": -0.4189,
+        "banana": -0.4258,
+        "lentil": -0.4453
+      }
+    },
+    "ga_anfis_b": {
+      "prediction": "coffee",
+      "correct": true,
+      "confidence": 0.41474083065986633,
+      "margin": 0.028747648000717163,
+      "memberships": {
+        "N": {
+          "Muy Bajo": 0.0012,
+          "Bajo": 0.2726,
+          "Medio": 0.6926,
+          "Alto": 0.9932,
+          "Muy Alto": 0.0641
+        },
+        "P": {
+          "Muy Bajo": 0.9041,
+          "Bajo": 0.922,
+          "Medio": 0.5219,
+          "Alto": 0.3531,
+          "Muy Alto": 0.0
+        },
+        "K": {
+          "Muy Bajo": 0.1216,
+          "Bajo": 0.8022,
+          "Medio": 0.2187,
+          "Alto": 0.0,
+          "Muy Alto": 0.1697
+        },
+        "temperature": {
+          "Muy Bajo": 0.0106,
+          "Bajo": 0.9405,
+          "Medio": 0.9893,
+          "Alto": 0.9091,
+          "Muy Alto": 0.0006
+        },
+        "humidity": {
+          "Muy Bajo": 0.0001,
+          "Bajo": 0.7444,
+          "Medio": 0.8518,
+          "Alto": 0.7071,
+          "Muy Alto": 0.0033
+        },
+        "ph": {
+          "Muy Bajo": 0.5427,
+          "Bajo": 0.9984,
+          "Medio": 0.5398,
+          "Alto": 0.257,
+          "Muy Alto": 0.0
+        },
+        "rainfall": {
+          "Muy Bajo": 0.0,
+          "Bajo": 0.6236,
+          "Medio": 1.0,
+          "Alto": 0.1363,
+          "Muy Alto": 0.253
+        }
+      },
+      "top5_active_rules": [
+        {
+          "rule_id": 100,
+          "crop": "rice",
+          "w_bar": 0.2679,
+          "rule_text": "SI N=Medio Y P=Bajo Y K=Bajo Y temperature=Medio Y humidity=Alto Y ph=Bajo Y rainfall=Medio ENTONCES rice"
+        },
+        {
+          "rule_id": 28,
+          "crop": "coffee",
+          "w_bar": 0.2502,
+          "rule_text": "SI N=Alto Y P=Bajo Y K=Bajo Y temperature=Medio Y humidity=Medio Y ph=Medio Y rainfall=Medio ENTONCES coffee"
+        },
+        {
+          "rule_id": 41,
+          "crop": "jute",
+          "w_bar": 0.1448,
+          "rule_text": "SI N=Medio Y P=Bajo Y K=Bajo Y temperature=Medio Y humidity=Alto Y ph=Medio Y rainfall=Medio ENTONCES jute"
+        },
+        {
+          "rule_id": 9,
+          "crop": "banana",
+          "w_bar": 0.0733,
+          "rule_text": "SI N=Alto Y P=Medio Y K=Bajo Y temperature=Medio Y humidity=Alto Y ph=Medio Y rainfall=Bajo ENTONCES banana"
+        },
+        {
+          "rule_id": 5,
+          "crop": "banana",
+          "w_bar": 0.0733,
+          "rule_text": "SI N=Alto Y P=Medio Y K=Bajo Y temperature=Medio Y humidity=Alto Y ph=Medio Y rainfall=Bajo ENTONCES banana"
+        }
+      ],
+      "top5_logits": {
+        "coffee": 2.8336,
+        "jute": 2.7618,
+        "rice": 1.8369,
+        "maize": -0.466,
+        "pomegranate": -1.6455
+      }
+    }
+  }
+]
