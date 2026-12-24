@@ -4,28 +4,35 @@
 \section{Trabajos Relacionados}
 \label{sec:relacionado}
 
-Sobre el \emph{Crop Recommendation Dataset}~\cite{cropdataset} se han reportado
-clasificadores convencionales (árboles, SVM, redes y ensambles como Random
-Forest~\cite{breiman2001randomforest}) con exactitudes superiores al 99\,\% en
-particiones únicas 80/20, sin controlar la variabilidad del muestreo ni
-ofrecer reglas auditables. Para comparar clasificadores sobre múltiples
-bloques, Dem\v{s}ar~\cite{demsar2006statistical} recomienda pruebas por rangos
-(Friedman y post-hoc) con corrección por multiplicidad.
+En el \emph{Crop Recommendation Dataset}~\cite{cropdataset} abundan estudios
+con clasificadores clásicos ---árboles, SVM, redes neuronales y ensambles como
+Random Forest~\cite{breiman2001randomforest}--- que reportan exactitudes
+superiores al 99\,\% en una sola división 80/20. Sin embargo, evaluar en una
+única partición oculta la variabilidad entre muestras y no entrega reglas que
+un agrónomo pueda revisar. Para comparar clasificadores de forma robusta sobre
+múltiples conjuntos de datos, Dem\v{s}ar~\cite{demsar2006statistical} sugiere
+pruebas por rangos (Friedman y post-hoc) ajustadas por comparaciones múltiples;
+aquí adoptamos ese marco de forma descriptiva sobre bloques pareados de un
+mismo dataset.
 
-En agricultura, los sistemas difusos aportan explicabilidad \emph{ante-hoc}
-mediante reglas lingüísticas~\cite{fuzzy_crop_2020}, mientras que
-Jang~\cite{jang1993anfis} formalizó ANFIS. Enfoques recientes acoplaron ANFIS
-con metaheurísticas, como ANFIS--SVM optimizado con Puma~\cite{anfis_svm_po},
-pero rara vez cuantifican el compromiso entre número de reglas, parámetros y
-explicabilidad. La simplificación de bases de reglas por similitud fue
-abordada por Setnes et al.~\cite{setnes1998similarity}, y la optimización
-genética multiobjetivo de sistemas difusos por Ishibuchi y
-Nojima~\cite{ishibuchi2009multiobjective}.
+En agricultura, la lógica difusa ofrece explicabilidad directa desde el diseño
+(\emph{ante-hoc}) mediante reglas comprensibles~\cite{fuzzy_crop_2020}, mientras
+que Jang~\cite{jang1993anfis} integró esas reglas en redes adaptativas
+(ANFIS). Un ejemplo reciente es el sistema de Mhaske~\cite{mhaske2025fuzzy},
+que emplea cinco variables de suelo (N, P, K, pH y carbono orgánico), funciones
+triangulares y una salida porcentual de aptitud, pero omite variables
+climáticas y optimización evolutiva; en contraste, nuestro esquema evoluciona
+un sistema neuro-difuso sobre siete variables edafoclimáticas y veintidós
+cultivos.
 
-Los sistemas difusos evolutivos~\cite{fernandez2019xai} ---implementables con
-PyGAD~\cite{gad2024pygad}--- ajustan parámetros y estructura en conjunto. A
-diferencia de técnicas post-hoc como SHAP~\cite{lundberg2017shap}, que atribuyen
-relevancia sin entregar reglas, este artículo articula explicabilidad
-\emph{ante-hoc} y análisis post-hoc bajo K-Fold estricto, cuantificando el
-compromiso precisión--parsimonia--complejidad mediante un frente de Pareto y
-pruebas con corrección de Holm.
+Otros trabajos combinan ANFIS con metaheurísticas, como ANFIS--SVM optimizado
+con el algoritmo Puma~\cite{anfis_svm_po}, aunque rara vez reportan el balance
+entre número de reglas, parámetros y legibilidad. Por su parte, Setnes et
+al.~\cite{setnes1998similarity} estudiaron cómo simplificar reglas sin perder
+significado lingüístico, e Ishibuchi y Nojima~\cite{ishibuchi2009multiobjective}
+sentaron las bases de la optimización genética multiobjetivo para sistemas
+difusos. En esa línea, los sistemas difusos evolutivos~\cite{fernandez2019xai}
+---implementables con PyGAD~\cite{gad2024pygad}--- ajustan estructura y
+parámetros a la vez. Aquí integramos reglas auditables y análisis posterior
+bajo un protocolo K-Fold estricto, un frente de Pareto y pruebas estadísticas
+con corrección de Holm.

@@ -4,20 +4,21 @@
 \section{Conclusiones y Trabajo Futuro}
 \label{sec:conclusiones}
 
-Se evaluó un sistema neuro-difuso evolutivo (ANFIS + PyGAD) frente a quince
-líneas base ---incluidos RF y DT--- en el \emph{Crop Recommendation Dataset}
-bajo K-Fold estratificado ($5\times5$ semillas, $n=25$ bloques) con prueba
-aislada y métricas $\kappa$/MCC completas. En precisión bruta lideran RF
-($0.9938$) y DT ($0.9829$); entre los modelos difusos, GA+ANFIS A/B/C logran $0.9740$,
-$0.9761$ y $0.9778$ con $60.0$--$64.8$\,\% menos reglas y mejora
-significativa sobre ANFIS sin GA, mientras que GA+FIS degrada a FIS puro,
-acotando el beneficio del AG a los sistemas de orden 1.
+Comparamos un sistema neuro-difuso evolutivo (ANFIS + PyGAD) con quince
+alternativas ---incluidos Random Forest y Árbol de Decisión--- sobre el
+\emph{Crop Recommendation Dataset} bajo validación cruzada K-Fold estricta y
+métricas complementarias ($\kappa$ y MCC). Aunque Random Forest y el árbol
+lideran en exactitud bruta, GA+ANFIS logra un desempeño cercano, supera de
+forma significativa a su versión sin AG y elimina entre $60$\,\% y $65$\,\% de
+las reglas activas. En cambio, podar un sistema difuso de salidas fijas (FIS
+puro) empeora el resultado, lo que delimita con claridad cuándo conviene
+emplear optimización genética.
 
-La ablación de reglas, la importancia por permutación (humedad, lluvia y NPK
-dominantes en cinco modelos) y la auditoría de confusiones confirman que la
-explicabilidad es cuantificable, pero con baja estabilidad Jaccard
-($0.216$--$0.250$) y alto coste evolutivo ($67.1$\,h CPU, $\approx84$\,\% en
-GA+ANFIS). Como trabajo futuro se plantea validar en datos externos, estudiar
-calibración de confianza por muestra, comparar explicaciones ante-hoc y
-post-hoc, y reducir el coste de búsqueda mediante parada temprana e
+La ablación, la importancia por permutación (humedad, lluvia y NPK como
+variables clave) y la auditoría de errores confirman que la interpretabilidad
+puede medirse, pero también revelan dos retos: baja estabilidad en la selección
+de reglas entre corridas y alto coste de cómputo en CPU. Como trabajo futuro
+proponemos validar en conjuntos de datos externos, calibrar la confianza por
+muestra, restringir el ensanchamiento de las campanas para mejorar su lectura
+agronómica y acelerar la búsqueda evolutiva con parada temprana e
 inicialización guiada.

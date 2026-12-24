@@ -4,8 +4,7 @@
 \providecommand\hyper@newdestlabel[2]{}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
-\citation{cropdataset}
-\citation{zadeh1965fuzzy,takagi1985fuzzy}
+\citation{takagi1985fuzzy}
 \citation{gad2024pygad}
 \citation{jang1993anfis}
 \babel@aux{spanish}{}
@@ -21,78 +20,67 @@
 \citation{demsar2006statistical}
 \citation{fuzzy_crop_2020}
 \citation{jang1993anfis}
+\citation{mhaske2025fuzzy}
 \citation{anfis_svm_po}
 \citation{setnes1998similarity}
 \citation{ishibuchi2009multiobjective}
 \citation{fernandez2019xai}
 \citation{gad2024pygad}
-\citation{lundberg2017shap}
-\citation{cropdataset}
 \@writefile{toc}{\contentsline {section}{\numberline {2}Trabajos Relacionados}{2}{section.2}\protected@file@percent }
 \newlabel{sec:relacionado}{{2}{2}{Trabajos Relacionados}{section.2}{}}
+\citation{cropdataset}
 \citation{breiman2001randomforest}
-\citation{kingma2015adam}
-\citation{jang1993anfis}
 \citation{gad2024pygad}
-\citation{paszke2019pytorch}
+\citation{jang1993anfis}
 \@writefile{toc}{\contentsline {section}{\numberline {3}Metodología}{3}{section.3}\protected@file@percent }
 \newlabel{sec:metodologia}{{3}{3}{Metodología}{section.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Dataset, particionamiento y semillas}{3}{subsection.3.1}\protected@file@percent }
-\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Universos de discurso $U$ de las siete variables edafoclimáticas (extremos físicos redondeados que contienen los mínimos y máximos empíricos del dataset: Temp.\ $[8.83,43.68]\,^\circ $C, Hum.\ $[14.26,99.98]$\,\%, pH $[3.50,9.94]$ y Precip.\ $[20.21,298.56]$\,mm).}}{3}{table.1}\protected@file@percent }
-\newlabel{tab:universos}{{1}{3}{Universos de discurso $U$ de las siete variables edafoclimáticas (extremos físicos redondeados que contienen los mínimos y máximos empíricos del dataset: Temp.\ $[8.83,43.68]\,^\circ $C, Hum.\^^M$[14.26,99.98]$\,\%, pH $[3.50,9.94]$ y Precip.\^^M$[20.21,298.56]$\,mm)}{table.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Modelos evaluados y arquitectura TSK}{3}{subsection.3.2}\protected@file@percent }
-\citation{cohen1960coefficient}
-\citation{gorodkin2004comparing}
-\citation{friedman1937use,wilcoxon1945individual,demsar2006statistical}
-\citation{pedregosa2011scikit}
-\newlabel{eq:param-count}{{1}{4}{Modelos evaluados y arquitectura TSK}{equation.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Algoritmo genético, aptitud y reproducibilidad}{4}{subsection.3.3}\protected@file@percent }
-\newlabel{eq:fitness}{{2}{4}{Algoritmo genético, aptitud y reproducibilidad}{equation.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Datos, particiones y semillas}{3}{subsection.3.1}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Universos de discurso $U$ de las siete variables edafoclimáticas (extremos físicos redondeados que contienen los mínimos y máximos reales del dataset: Temp.\ $[8.83,43.68]\,^\circ $C, Hum.\ $[14.26,99.98]$\,\%, pH $[3.50,9.94]$ y Precip.\ $[20.21,298.56]$\,mm).}}{3}{table.1}\protected@file@percent }
+\newlabel{tab:universos}{{1}{3}{Universos de discurso $U$ de las siete variables edafoclimáticas (extremos físicos redondeados que contienen los mínimos y máximos reales del dataset: Temp.\ $[8.83,43.68]\,^\circ $C, Hum.\^^M$[14.26,99.98]$\,\%, pH $[3.50,9.94]$ y Precip.\^^M$[20.21,298.56]$\,mm)}{table.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Modelos comparados y arquitectura difusa}{3}{subsection.3.2}\protected@file@percent }
+\newlabel{eq:param-count}{{1}{4}{Modelos comparados y arquitectura difusa}{equation.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Optimización genética y reproducibilidad}{4}{subsection.3.3}\protected@file@percent }
+\citation{demsar2006statistical}
+\newlabel{eq:fitness}{{2}{5}{Optimización genética y reproducibilidad}{equation.2}{}}
+\@writefile{toc}{\contentsline {paragraph}{Detalles de reproducibilidad.}{5}{section*.2}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {4}Resultados}{5}{section.4}\protected@file@percent }
 \newlabel{sec:resultados}{{4}{5}{Resultados}{section.4}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Comparativa maestra de los 16 modelos en K-Fold (conjunto de prueba; $n=25$ bloques fold$\times $semilla por modelo): rendimiento, complejidad, coste de inferencia y parsimonia.}}{5}{table.2}\protected@file@percent }
-\newlabel{tab:M1}{{2}{5}{Comparativa maestra de los 16 modelos en K-Fold (conjunto de prueba; $n=25$ bloques fold$\times $semilla por modelo): rendimiento, complejidad, coste de inferencia y parsimonia}{table.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Precisión, poda, coste y resultado negativo en GA+FIS}{5}{subsection.4.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Macro F1 en prueba por modelo en los 25 bloques ($n=25$; panel \textbf  {a}, 16 modelos incluido RF) y deltas pareados $\mathrm  {GA}-\mathrm  {base}$ (panel \textbf  {b}, valor $p$ crudo de Wilcoxon).}}{6}{figure.1}\protected@file@percent }
-\newlabel{fig:boxplot}{{1}{6}{Macro F1 en prueba por modelo en los 25 bloques ($n=25$; panel \textbf {a}, 16 modelos incluido RF) y deltas pareados $\mathrm {GA}-\mathrm {base}$ (panel \textbf {b}, valor $p$ crudo de Wilcoxon)}{figure.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Estudio de caso de reparación de cobertura (partición fija preliminar, \texttt  {seed}$=42$, no K-Fold).}}{7}{table.3}\protected@file@percent }
-\newlabel{tab:coverage}{{3}{7}{Estudio de caso de reparación de cobertura (partición fija preliminar, \texttt {seed}$=42$, no K-Fold)}{table.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Precisión, poda, eficiencia y efecto negativo en GA+FIS}{5}{subsection.4.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Macro F1 en prueba por modelo en los 25 bloques (panel \textbf  {a}, 16 modelos incluido RF) y diferencia pareada $\mathrm  {GA}-\mathrm  {base}$ (panel \textbf  {b}, valor $p$ crudo de Wilcoxon).}}{6}{figure.1}\protected@file@percent }
+\newlabel{fig:boxplot}{{1}{6}{Macro F1 en prueba por modelo en los 25 bloques (panel \textbf {a}, 16 modelos incluido RF) y diferencia pareada $\mathrm {GA}-\mathrm {base}$ (panel \textbf {b}, valor $p$ crudo de Wilcoxon)}{figure.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces Comparativa maestra de los 16 modelos en K-Fold (conjunto de prueba; $n=25$ bloques fold$\times $semilla por modelo): rendimiento, complejidad, coste de inferencia y parsimonia.}}{7}{table.2}\protected@file@percent }
+\newlabel{tab:M1}{{2}{7}{Comparativa maestra de los 16 modelos en K-Fold (conjunto de prueba; $n=25$ bloques fold$\times $semilla por modelo): rendimiento, complejidad, coste de inferencia y parsimonia}{table.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Pruebas estadísticas por rangos}{7}{subsection.4.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Pareto, cobertura, ablación y permutación}{7}{subsection.4.3}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Barrido multiobjetivo (12 configuraciones, \texttt  {seed}$=10$, \texttt  {fold}$=1$, $n=1$). Los rombos con borde negro marcan los 6 puntos Pareto-óptimos en (F1 val., reglas activas, parámetros $TP$); junto a cada punto se anotan las reglas activas.}}{8}{figure.2}\protected@file@percent }
-\newlabel{fig:pareto}{{2}{8}{Barrido multiobjetivo (12 configuraciones, \texttt {seed}$=10$, \texttt {fold}$=1$, $n=1$). Los rombos con borde negro marcan los 6 puntos Pareto-óptimos en (F1 val., reglas activas, parámetros $TP$); junto a cada punto se anotan las reglas activas}{figure.2}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {5}Discusión}{8}{section.5}\protected@file@percent }
-\newlabel{sec:discusion}{{5}{8}{Discusión}{section.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Precisión bruta frente a interpretabilidad y alcance del AG}{8}{subsection.5.1}\protected@file@percent }
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Ablación \emph  {leave-one-rule-out} en GA+ANFIS A/B/C (top 3/2/2 por categoría; referencias $n=1$ independientes), con índice unificado $t=(R\nonscript \mskip -\medmuskip \mkern 5mu \mathbin {\mathgroup \symoperators m\acute  {o}d}\penalty 900\mkern 5mu \nonscript \mskip -\medmuskip K)+1$ y $(R\#)$.}}{9}{figure.3}\protected@file@percent }
-\newlabel{fig:ablation}{{3}{9}{Ablación \emph {leave-one-rule-out} en GA+ANFIS A/B/C (top 3/2/2 por categoría; referencias $n=1$ independientes), con índice unificado $t=(R\bmod K)+1$ y $(R\#)$}{figure.3}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Importancia por permutación ($\Delta $ Macro F1, $n=25$ bloques) en cinco modelos del Sistema B. Humedad, lluvia y NPK dominan en todas las familias auditadas.}}{9}{figure.4}\protected@file@percent }
-\newlabel{fig:permutation}{{4}{9}{Importancia por permutación ($\Delta $ Macro F1, $n=25$ bloques) en cinco modelos del Sistema B. Humedad, lluvia y NPK dominan en todas las familias auditadas}{figure.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Estabilidad, casos locales e integridad}{10}{subsection.5.2}\protected@file@percent }
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Coste, limitaciones y reproducibilidad}{10}{subsection.5.3}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Estudio de caso de reparación de cobertura (partición fija preliminar, semilla 42, fuera de K-Fold).}}{8}{table.3}\protected@file@percent }
+\newlabel{tab:coverage}{{3}{8}{Estudio de caso de reparación de cobertura (partición fija preliminar, semilla 42, fuera de K-Fold)}{table.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Frente de Pareto, cobertura y explicabilidad}{8}{subsection.4.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Barrido multiobjetivo (12 configuraciones, semilla 10, fold 1). Los rombos con borde negro señalan las 6 soluciones Pareto-óptimas en (F1 val., reglas activas, parámetros $TP$); junto a cada punto figuran las reglas activas.}}{8}{figure.2}\protected@file@percent }
+\newlabel{fig:pareto}{{2}{8}{Barrido multiobjetivo (12 configuraciones, semilla 10, fold 1). Los rombos con borde negro señalan las 6 soluciones Pareto-óptimas en (F1 val., reglas activas, parámetros $TP$); junto a cada punto figuran las reglas activas}{figure.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Ablación \emph  {leave-one-rule-out} en GA+ANFIS A/B/C (top 3/2/2 por categoría; bloques de referencia independientes), con índice $t=(R\nonscript \mskip -\medmuskip \mkern 5mu \mathbin {\mathgroup \symoperators m\acute  {o}d}\penalty 900\mkern 5mu \nonscript \mskip -\medmuskip K)+1$ y $(R\#)$.}}{9}{figure.3}\protected@file@percent }
+\newlabel{fig:ablation}{{3}{9}{Ablación \emph {leave-one-rule-out} en GA+ANFIS A/B/C (top 3/2/2 por categoría; bloques de referencia independientes), con índice $t=(R\bmod K)+1$ y $(R\#)$}{figure.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Discusión}{9}{section.5}\protected@file@percent }
+\newlabel{sec:discusion}{{5}{9}{Discusión}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Precisión bruta frente a explicabilidad}{9}{subsection.5.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Importancia por permutación ($\Delta $ Macro F1, 25 bloques) en cinco modelos del Sistema B. Humedad, lluvia y NPK dominan en todas las familias evaluadas.}}{10}{figure.4}\protected@file@percent }
+\newlabel{fig:permutation}{{4}{10}{Importancia por permutación ($\Delta $ Macro F1, 25 bloques) en cinco modelos del Sistema B. Humedad, lluvia y NPK dominan en todas las familias evaluadas}{figure.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Reglas reales, estabilidad e integridad}{10}{subsection.5.2}\protected@file@percent }
+\citation{setnes1998similarity}
 \bibstyle{splncs04}
 \bibdata{referencias}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Coste y limitaciones}{11}{subsection.5.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusiones y Trabajo Futuro}{11}{section.6}\protected@file@percent }
+\newlabel{sec:conclusiones}{{6}{11}{Conclusiones y Trabajo Futuro}{section.6}{}}
 \bibcite{fuzzy_crop_2020}{1}
 \bibcite{cropdataset}{2}
 \bibcite{breiman2001randomforest}{3}
-\bibcite{cohen1960coefficient}{4}
-\bibcite{demsar2006statistical}{5}
-\bibcite{fernandez2019xai}{6}
-\bibcite{friedman1937use}{7}
-\bibcite{gad2024pygad}{8}
-\@writefile{toc}{\contentsline {section}{\numberline {6}Conclusiones y Trabajo Futuro}{11}{section.6}\protected@file@percent }
-\newlabel{sec:conclusiones}{{6}{11}{Conclusiones y Trabajo Futuro}{section.6}{}}
-\@writefile{toc}{\contentsline {subsubsection}{Disclosure of Interests.}{11}{section*.2}\protected@file@percent }
-\bibcite{gorodkin2004comparing}{9}
-\bibcite{ishibuchi2009multiobjective}{10}
-\bibcite{jang1993anfis}{11}
-\bibcite{anfis_svm_po}{12}
-\bibcite{kingma2015adam}{13}
-\bibcite{lundberg2017shap}{14}
-\bibcite{paszke2019pytorch}{15}
-\bibcite{pedregosa2011scikit}{16}
-\bibcite{setnes1998similarity}{17}
-\bibcite{takagi1985fuzzy}{18}
-\bibcite{wilcoxon1945individual}{19}
-\bibcite{zadeh1965fuzzy}{20}
+\bibcite{demsar2006statistical}{4}
+\bibcite{fernandez2019xai}{5}
+\bibcite{gad2024pygad}{6}
+\bibcite{ishibuchi2009multiobjective}{7}
+\bibcite{jang1993anfis}{8}
+\bibcite{anfis_svm_po}{9}
+\bibcite{mhaske2025fuzzy}{10}
+\bibcite{setnes1998similarity}{11}
+\bibcite{takagi1985fuzzy}{12}
+\@writefile{toc}{\contentsline {subsubsection}{Disclosure of Interests.}{12}{section*.3}\protected@file@percent }
 \gdef \@abspage@last{12}

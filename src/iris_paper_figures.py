@@ -711,7 +711,7 @@ def fig05_rule_ablation(tag: str, out_dir: Path, width_in: float = 7.1) -> List[
     height = 6.1 * (width_in / 7.1)
     fig = plt.figure(figsize=(width_in, height))
     if width_in < 5.6:
-        fig.subplots_adjust(left=0.34, right=0.97, top=0.88, bottom=0.10, hspace=0.30)
+        fig.subplots_adjust(left=0.40, right=0.97, top=0.88, bottom=0.10, hspace=0.30)
     else:
         fig.subplots_adjust(left=0.25, right=0.97, top=0.89, bottom=0.09, hspace=0.28)
     gs = fig.add_gridspec(len(systems), 1, hspace=0.30 if width_in < 5.6 else 0.28)
@@ -733,7 +733,7 @@ def fig05_rule_ablation(tag: str, out_dir: Path, width_in: float = 7.1) -> List[
         ax.set_yticks(ys)
         ax.set_yticklabels(
             [f"{r['crop']} · t={(int(r['rule_id']) % k_val) + 1} (R#{int(r['rule_id'])})" for _, r in d.iterrows()],
-            fontsize=6.3 if width_in < 5.6 else 6.6,
+            fontsize=6.0 if width_in < 5.6 else 6.6,
         )
         ax.set_ylim(-0.6, len(d) - 0.4)
         ax.set_xlim(0, max_delta * 1.18)
@@ -755,7 +755,7 @@ def fig05_rule_ablation(tag: str, out_dir: Path, width_in: float = 7.1) -> List[
         patch_handle("Marginal / Redundante", CATEGORY_STYLE["Marginal/Redundante"]["color"],
                      CATEGORY_STYLE["Marginal/Redundante"]["hatch"], 0.58),
     ]
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.56, 0.995),
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.60, 0.995),
                ncol=3, frameon=False,
                handlelength=1.9, columnspacing=1.6, handletextpad=0.5,
                title="Categoría de impacto", title_fontsize=7.0)

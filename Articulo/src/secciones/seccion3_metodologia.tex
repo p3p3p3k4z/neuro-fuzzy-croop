@@ -4,17 +4,18 @@
 \section{Metodología}
 \label{sec:metodologia}
 
-\subsection{Dataset, particionamiento y semillas}
+\subsection{Datos, particiones y semillas}
 
-El \emph{Crop Recommendation Dataset}~\cite{cropdataset} incluye 2\,200
-parcelas balanceadas (22 cultivos, 100 por clase), sin nulos ni duplicados, en
-siete variables con universos $U$ fijos (Cuadro~\ref{tab:universos}).
+El \emph{Crop Recommendation Dataset}~\cite{cropdataset} reúne 2\,200 parcelas
+balanceadas (22 cultivos, 100 muestras por clase), sin valores nulos ni
+duplicados. Cada parcela describe siete variables físicas con rangos o
+universos $U$ fijos (Cuadro~\ref{tab:universos}).
 
 \begin{table}[htbp]
 \centering
 \caption{Universos de discurso $U$ de las siete variables edafoclimáticas
          (extremos físicos redondeados que contienen los mínimos y máximos
-         empíricos del dataset: Temp.\ $[8.83,43.68]\,^\circ$C, Hum.\
+         reales del dataset: Temp.\ $[8.83,43.68]\,^\circ$C, Hum.\
          $[14.26,99.98]$\,\%, pH $[3.50,9.94]$ y Precip.\
          $[20.21,298.56]$\,mm).}
 \label{tab:universos}
@@ -31,49 +32,53 @@ Temperatura & $^\circ$C & $[8.0,45.0]$ & & & \\
 \end{tabular}
 \end{table}
 
-Se usó validación cruzada estratificada (\emph{5-fold}, \texttt{n\_splits}$=5$,
-semilla de partición 42; folds 1-indexados: $1,\ldots,5$). En cada fold,
-20\,\% se reserva para prueba (440 parcelas) y el 80\,\% restante se divide
-75/25 en entrenamiento (1\,320) y validación (440): proporción global 60/20/20.
-\texttt{MinMaxScaler} y la generación de reglas K-Means se ajustan solo en
-entrenamiento; prueba se evalúa una vez por bloque. Las semillas experimentales
-$\{10,20,30,40,50\}$ controlan modelos, K-Means, AG y RF, generando $n=25$
-bloques fold$\times$semilla.
+Aplicamos validación cruzada K-Fold estratificada (5 divisiones, semilla 42;
+folds numerados $1,\ldots,5$). En términos simples, los datos se reparten en
+cinco partes iguales manteniendo la proporción de cada cultivo: en cada vuelta,
+20\,\% queda guardado para prueba (440 parcelas) y el 80\,\% restante se divide
+en entrenamiento (1\,320) y validación (440), logrando un reparto global
+60/20/20. Los escaladores y reglas iniciales se ajustan solo en entrenamiento;
+el conjunto de prueba se evalúa una sola vez al final. Al repetir el proceso
+con cinco semillas aleatorias ($\{10,20,30,40,50\}$), obtenemos 25 bloques de
+evaluación (fold$\times$semilla) por modelo.
 
-\subsection{Modelos evaluados y arquitectura TSK}
+\subsection{Modelos comparados y arquitectura difusa}
 
-Se comparan dieciséis configuraciones:
-(1)~\textbf{Árboles:} Árbol de Decisión (DT, hasta 34 hojas) y
-Random Forest (RF, 300 árboles)~\cite{breiman2001randomforest}.
-(2)~\textbf{Neuronales:} MLP base (7--64--32--22, ReLU, dropout 0.2,
-30 épocas, lote 32, optimizador Adam~\cite{kingma2015adam}) y GA+ANN
-(arquitectura de 1--3 capas, unidades, activación, dropout, \emph{batch norm} y
-tasa de aprendizaje optimizados con PyGAD).
-(3)~\textbf{FIS puro (TSK orden 0):} $K\in\{3,5,7\}$ gaussianas por variable
-(sistemas A/B/C; $R=22K\in\{66,110,154\}$ reglas). Las funciones de membresía
-iniciales se espacian uniformemente con \texttt{np.linspace} sobre $U$ y ancho
-$\sigma_j=(U_{\max,j}-U_{\min,j})/(2K)$. K-Means por clase
-(\texttt{n\_clusters}$=K$, \texttt{n\_init}$=10$) genera prototipos asociados a
-la campana más cercana por variable; los consecuentes son constantes uno-caliente.
-(4)~\textbf{ANFIS sin GA (TSK orden 1):} toda la base activa, entrenada con
-Adam (30 épocas, lr $0.01$, lote 32, \emph{weight decay}
-$10^{-4}$)~\cite{jang1993anfis}.
-(5)~\textbf{GA+FIS y GA+ANFIS:} PyGAD~\cite{gad2024pygad} evoluciona
-hiperparámetros, geometría gaussiana y máscara binaria; GA+FIS conserva orden
-0 (poda \emph{física}) y GA+ANFIS reentrena consecuentes de orden 1 por 30
-épocas (poda por \emph{enmascaramiento}, con premisas congeladas).
+Evaluamos dieciséis configuraciones agrupadas en cuatro familias:
+(1)~\textbf{Árboles:} Árbol de Decisión (DT, hasta 34 hojas) y Random Forest
+(RF, ensamble de 300 árboles)~\cite{breiman2001randomforest}.
+(2)~\textbf{Redes neuronales:} MLP base (capas 7--64--32--22, activación ReLU,
+dropout 0.2, Adam) y GA+ANN, donde PyGAD~\cite{gad2024pygad} ajusta
+profundidad, neuronas, activación y tasa de aprendizaje.
+(3)~\textbf{Sistemas difusos puros (FIS, TSK orden 0):} usan salidas
+constantes fijas con $K\in\{3,5,7\}$ campanas gaussianas por variable
+(sistemas A, B y C; $R=22K\in\{66,110,154\}$ reglas). Las campanas se reparten
+de forma uniforme sobre $U$ con ancho $\sigma_j=(U_{\max,j}-U_{\min,j})/(2K)$.
+Después, K-Means por cultivo (\texttt{n\_clusters}$\,=\,K$,
+\texttt{n\_init}$\,=\,10$) agrupa los datos y asigna cada regla a la etiqueta
+más cercana: así las reglas no se escriben a mano, sino que nacen de la huella
+edafoclimática real de cada cultivo.
+(4)~\textbf{ANFIS sin GA (TSK orden 1) y variantes evolutivas:} ANFIS usa
+salidas lineales ajustables entrenadas con Adam (30 épocas, \texttt{lr}$=0.01$,
+lote 32, \emph{weight decay} $10^{-4}$)~\cite{jang1993anfis}. Sobre esa base,
+GA+FIS y GA+ANFIS evolucionan la geometría de las campanas y qué reglas
+permanecen encendidas: GA+FIS mantiene salidas fijas (poda física), mientras
+GA+ANFIS reentrena las salidas lineales 30 épocas manteniendo las campanas
+congeladas (poda por enmascaramiento).
 
-En PyTorch~\cite{paszke2019pytorch}, ANFIS ejecuta cinco capas:
-(1)~$\mu_{ij}(x_j) = \exp\!\big({-}(x_j - c_{ij})^2 / (2\sigma_{ij}^2)\big)$;
-(2)~T-norma producto logarítmica,
-$\log w_r = \sum_j \log \mu_{a_{rj},j}(x_j)$, sobre reglas activas ($m_r=1$);
-(3)~normalización estable (\emph{log-sum-exp}),
-$\bar w_r = \exp(\log w_r) / \sum_{k:\,m_k=1}\exp(\log w_k)$;
-(4)~consecuentes $f_{r,c}(x) = b_{r,c} + \sum_j a_{r,c,j}\tilde x_j$ (orden 1)
-o constante (orden 0), con
-$\tilde x_j = (x_j - U_{\min,j}) / (U_{\max,j} - U_{\min,j}) \in [0,1]$; y
-(5)~\emph{softmax} sobre $z_c = \sum_r \bar w_r f_{r,c}$.
-El recuento estructural de parámetros (Cuadro~\ref{tab:M1}) es:
+Implementado en PyTorch, el modelo ANFIS ejecuta cinco capas:
+(1)~membresía gaussiana
+$\mu_{ij}(x_j)=\exp\!\big({-}(x_j-c_{ij})^2/(2\sigma_{ij}^2)\big)$;
+(2)~activación logarítmica de cada regla activa ($m_r=1$),
+$\log w_r=\sum_j\log\mu_{a_{rj},j}(x_j)$;
+(3)~normalización numéricamente estable (\emph{log-sum-exp}),
+$\overline{w}_r=\exp(\log w_r)/\sum_{k:\,m_k=1}\exp(\log w_k)$;
+(4)~salida por regla $f_{r,c}(x)=b_{r,c}+\sum_j a_{r,c,j}\tilde x_j$ en orden 1
+(o constante en orden 0), donde la entrada normalizada respecto al universo
+fijo es $\tilde x_j=(x_j-U_{\min,j})/(U_{\max,j}-U_{\min,j})\in[0,1]$; y
+(5)~\emph{softmax} sobre la agregación ponderada
+$z_c=\sum_r \overline{w}_r f_{r,c}$ (al ser tipo Sugeno, no existe etapa de
+desfuzificación). El número de parámetros estructurales (Cuadro~\ref{tab:M1}) sigue la regla:
 \begin{equation}
 \label{eq:param-count}
 N_{\mathrm{par}} =
@@ -82,22 +87,23 @@ N_{\mathrm{par}} =
 14K + 22\cdot 8\cdot R_{act}, & \text{ANFIS / GA+ANFIS (orden 1)},
 \end{cases}
 \end{equation}
-con $14K$ premisas y $22\times(7+1)=176$ consecuentes por regla activa en orden
-1. Sin poda resultan 1\,494/2\,490/3\,486 (FIS A/B/C) y
-11\,658/19\,430/27\,202 (ANFIS A/B/C); GA+ANFIS B ($R_{act}\approx38.8$) ronda
-6\,892. DT reporta 34 hojas y RF no tiene recuento comparable ($\approx2.1\times
-10^4$ hojas, $4.1\times 10^4$ nodos).
+que suma las $14K$ premisas (centro y ancho por variable) más los consecuentes
+de las reglas activas ($22\times8=176$ por regla en orden 1). Sin poda resultan
+1\,494/2\,490/3\,486 parámetros en FIS y 11\,658/19\,430/27\,202 en ANFIS
+(A/B/C); con poda, GA+ANFIS B ronda 6\,892.
 
-\subsection{Algoritmo genético, aptitud y reproducibilidad}
+\subsection{Optimización genética y reproducibilidad}
 
-El cromosoma de GA+ANFIS tiene $3+14K+R$ genes (111/183/255 en A/B/C): tres
-hiperparámetros ($\log_{10}\mathrm{lr}\in[-4,-2]$, lote en $\{16,32,64,128\}$,
-$\log_{10}$ \emph{weight decay} en $[-6,-2]$), centros y anchos
-$(c_{ij},\sigma_{ij})$, y máscara binaria. En GA+FIS se omiten los
-hiperparámetros ($14K+R$: 108/180/252), y en GA+ANN hay 8 genes: capas
-(1--3), unidades ($\{32,64,128,256\}$, $\{16,32,64,128\}$ y $\{16,32,64\}$),
-activación (ReLU, LeakyReLU, GELU), \emph{batch norm} $\{0,1\}$, dropout
-$[0,0.4]$ y $\log_{10}\mathrm{lr}\in[-4,-2]$. La aptitud en validación es:
+Cada solución (cromosoma) de GA+ANFIS codifica $3+14K+R$ genes (111/183/255 en
+A/B/C): tres hiperparámetros ($\log_{10}\mathrm{lr}\in[-4,-2]$, lote en
+$\{16,32,64,128\}$ y $\log_{10}$ \emph{weight decay} en $[-6,-2]$), los centros
+y anchos $(c_{ij},\sigma_{ij})$, y una máscara binaria que enciende o apaga
+cada regla. GA+FIS omite los tres hiperparámetros ($14K+R$: 108/180/252 genes).
+GA+ANN usa 8 genes: número de capas (1--3), unidades de las 3 capas posibles
+($\{32,64,128,256\}$, $\{16,32,64,128\}$ y $\{16,32,64\}$), activación (ReLU,
+LeakyReLU o GELU), \emph{batch norm} $\{0,1\}$, dropout $[0,0.4]$ y
+$\log_{10}\mathrm{lr}\in[-4,-2]$. La función de aptitud en validación combina
+precisión, simplicidad y cobertura:
 \begin{equation}
 \label{eq:fitness}
 \begin{aligned}
@@ -108,32 +114,28 @@ $[0,0.4]$ y $\log_{10}\mathrm{lr}\in[-4,-2]$. La aptitud en validación es:
 \end{aligned}
 \end{equation}
 con $(w_1,w_2,w_3)=(0.75,0.15,0.10)$, $\lambda_{cov}=5.0$, $TP_{act}$
-según~\eqref{eq:param-count}, $N_{uncovered}\in\{0,\ldots,22\}$ clases sin
-regla activa y $P_{inval}$ el conteo de violaciones (genes no finitos, centros
-no monótonos o máscara vacía; GA+FIS penaliza $-100$ si no hay reglas). Los dos
-términos de parsimonia son colineales salvo por $14K$, actuando como un peso
-efectivo único. La reparación mantiene centros ordenados en $U$, anchos en
-$[0.02,0.50]$ del universo y $\ge 1$ regla por cultivo.
+según~\eqref{eq:param-count}, $N_{uncovered}$ el número de cultivos sin regla
+activa y $P_{inval}$ las violaciones de validez (genes no finitos, centros
+desordenados o máscara vacía). Los dos términos de compacidad son casi
+colineales, por lo que actúan como un único incentivo a podar. Una reparación
+automática mantiene los centros ordenados en $U$, los anchos entre $0.02|U|$ y
+$0.50|U|$, y al menos una regla por cultivo.
 
-Los operadores son torneo ($K=3$), elitismo (\texttt{keep\_elitism}$=1$), cruce
-uniforme y mutación adaptativa por reemplazo (\texttt{mutation\_type=adaptive},
-tasa 25\,\% $\rightarrow$ 5\,\% según aptitud). El presupuesto \texttt{full}
-usa población 30 y 50 generaciones en todos los AG: 10 épocas en evaluación
-genética y 30 en reentrenamiento final para GA+ANN; 6 y 30, respectivamente,
-para GA+ANFIS y el barrido Pareto; GA+FIS no usa épocas de gradiente. Pareto
-evalúa cuatro pesos en \texttt{seed}$=10$/\texttt{fold}$=1$; la ablación usa
-A: 50/4, B: 30/4 y C: 40/5 (folds 1-indexados: $1,\ldots,5$). Como
-metaheurística, el AG no garantiza el óptimo global.
-
-Se reportan Accuracy, Macro F1 (medias y DE poblacionales con \texttt{ddof}$=0$
-uniforme en los 16 modelos sobre $n=25$ bloques),
-$\kappa$~\cite{cohen1960coefficient},
-MCC~\cite{gorodkin2004comparing}, reglas, parámetros, inferencia (ms/muestra),
-memoria (MB) y parsimonia ($100\,\mathrm{F1}/N_{\mathrm{par}}$ y
-$\mathrm{F1}/R_{act}$). Los tests usan Friedman y Wilcoxon con corrección
-de Holm~\cite{friedman1937use,wilcoxon1945individual,demsar2006statistical}. La
-corrida \texttt{full} (Python 3.12, scikit-learn~\cite{pedregosa2011scikit},
-PyTorch, PyGAD en CPU; 389 runs: 375 principales, 12 Pareto, 2 ablaciones)
-acumuló 67.1\,h de CPU (50.2\,h GA+ANFIS K-Fold y 6.4\,h Pareto
-[$=56.6$\,h, $\approx84$\,\%], 9.8\,h GA+ANN, 0.6\,h GA+FIS y 0.1\,h
-baselines sin GA; RF suplementario: 21.2\,s, $<0.01$\,h).
+\paragraph{Detalles de reproducibilidad.}
+El algoritmo genético (PyGAD) emplea torneo ($K=3$), elitismo de un individuo,
+cruce uniforme y mutación adaptativa por reemplazo (tasa 25\,\% $\rightarrow$
+5\,\%). Todas las corridas \texttt{full} usan población 30 y 50 generaciones:
+10 épocas en evaluación genética y 30 en reentrenamiento final para GA+ANN; 6 y
+30, respectivamente, para GA+ANFIS y el barrido Pareto; GA+FIS no usa épocas.
+El barrido Pareto prueba cuatro combinaciones de pesos en semilla 10 y fold 1;
+la ablación usa A: 50/4, B: 30/4 y C: 40/5 (folds 1-indexados). Las medias y
+desviaciones estándar (DE poblacional, \texttt{ddof}$=0$) son uniformes en los
+16 modelos. Además de Accuracy y Macro F1, reportamos $\kappa$ de Cohen y MCC
+(concordancia más allá del azar), latencia (ms/muestra), memoria (MB) y
+parsimonia ($100\,\mathrm{F1}/N_{\mathrm{par}}$ y $\mathrm{F1}/R_{act}$). Las
+pruebas de Friedman y Wilcoxon con ajuste de Holm siguen el enfoque
+no paramétrico de~\cite{demsar2006statistical}. En Python 3.12 (scikit-learn,
+PyTorch y PyGAD en CPU), las 389 corridas principales (375 K-Fold, 12 Pareto y
+2 ablaciones) consumieron $67.1$\,h de CPU ($50.2$\,h GA+ANFIS K-Fold y
+$6.4$\,h Pareto [$=56.6$\,h, $\approx84$\,\%], $9.8$\,h GA+ANN, $0.6$\,h
+GA+FIS y $0.1$\,h modelos sin AG; RF suplementario: $21.2$\,s, $<0.01$\,h).

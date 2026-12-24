@@ -20,11 +20,6 @@ Bhagat, M.A.: Crop recommendation dataset. Kaggle (2024),
 Breiman, L.: Random forests. Machine Learning  \textbf{45}(1),  5--32 (2001).
   \doi{10.1023/A:1010933404324}
 
-\bibitem{cohen1960coefficient}
-Cohen, J.: A coefficient of agreement for nominal scales. Educational and
-  Psychological Measurement  \textbf{20}(1),  37--46 (1960).
-  \doi{10.1177/001316446002000104}
-
 \bibitem{demsar2006statistical}
 Dem{\v{s}}ar, J.: Statistical comparisons of classifiers over multiple data
   sets. Journal of Machine Learning Research  \textbf{7}(1),  1--30 (2006),
@@ -36,20 +31,10 @@ Fernandez, A., Herrera, F., Cordon, O., del Jesus, M.J., Marcelloni, F.:
   when, what for, and where to? IEEE Computational Intelligence Magazine
   \textbf{14}(1),  69--81 (2019). \doi{10.1109/MCI.2018.2881645}
 
-\bibitem{friedman1937use}
-Friedman, M.: The use of ranks to avoid the assumption of normality implicit in
-  the analysis of variance. Journal of the American Statistical Association
-  \textbf{32}(200),  675--701 (1937). \doi{10.1080/01621459.1937.10503522}
-
 \bibitem{gad2024pygad}
 Gad, A.F.: {PyGAD}: an intuitive genetic algorithm {Python} library. Multimedia
   Tools and Applications  \textbf{83}(20),  58029--58042 (2024).
   \doi{10.1007/s11042-023-17167-y}
-
-\bibitem{gorodkin2004comparing}
-Gorodkin, J.: Comparing two {K}-category assignments by a {K}-category
-  correlation coefficient. Computational Biology and Chemistry
-  \textbf{28}(5--6),  367--374 (2004). \doi{10.1016/j.compbiolchem.2004.09.006}
 
 \bibitem{ishibuchi2009multiobjective}
 Ishibuchi, H., Nojima, Y.: Multiobjective genetic fuzzy systems. In: Mumford,
@@ -68,33 +53,11 @@ Jithendra, T., Divya, A., Aljubayri, I., Haritha, T., Khan, M.Z.: Two-stage
   {ANFIS--SVM}. Smart Agricultural Technology  \textbf{13},  101719 (2026).
   \doi{10.1016/j.atech.2025.101719}
 
-\bibitem{kingma2015adam}
-Kingma, D.P., Ba, J.: Adam: A method for stochastic optimization. In:
-  International Conference on Learning Representations (ICLR) (2015),
-  \url{https://arxiv.org/abs/1412.6980}
-
-\bibitem{lundberg2017shap}
-Lundberg, S.M., Lee, S.I.: A unified approach to interpreting model
-  predictions. In: Advances in Neural Information Processing Systems (NeurIPS).
-  vol.~30 (2017),
-  \url{https://proceedings.neurips.cc/paper/2017/hash/8a20a863676c764e718d8430a8621ff7-Abstract.html}
-
-\bibitem{paszke2019pytorch}
-Paszke, A., Gross, S., Massa, F., Lerer, A., Bradbury, J., Chanan, G., Killeen,
-  T., Lin, Z., Gimelshein, N., Antiga, L., Desmaison, A., K{\"o}pf, A., Yang,
-  E., DeVito, Z., Raison, M., Tejani, A., Chilamkurthy, S., Steiner, B., Fang,
-  L., Bai, J., Chintala, S.: {PyTorch}: An imperative style, high-performance
-  deep learning library. In: Advances in Neural Information Processing Systems
-  (NeurIPS). vol.~32 (2019),
-  \url{https://papers.nips.cc/paper_files/paper/2019/hash/bdbca288fee7f92f2bfa9f7012727740-Abstract.html}
-
-\bibitem{pedregosa2011scikit}
-Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel,
-  O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J.,
-  Passos, A., Cournapeau, D., Brucher, M., Perrot, M., Duchesnay, {\'E}.:
-  Scikit-learn: Machine learning in {Python}. Journal of Machine Learning
-  Research  \textbf{12}(85),  2825--2830 (2011),
-  \url{https://jmlr.org/papers/v12/pedregosa11a.html}
+\bibitem{mhaske2025fuzzy}
+Mhaske, A.S.: Fuzzy logic based system for intelligent crop recommendation
+  using multi-parameter soil analysis. International Journal of Applied
+  Mathematics  \textbf{38}(12s) (2025). \doi{10.12732/ijam.v38i12s.1839},
+  \url{https://ijamjournal.org/ijam/publication/index.php/ijam/article/view/1839}
 
 \bibitem{setnes1998similarity}
 Setnes, M., Babu{\v{s}}ka, R., Kaymak, U., van Nauta~Lemke, H.R.: Similarity
@@ -106,13 +69,5 @@ Setnes, M., Babu{\v{s}}ka, R., Kaymak, U., van Nauta~Lemke, H.R.: Similarity
 Takagi, T., Sugeno, M.: Fuzzy identification of systems and its applications to
   modeling and control. IEEE Transactions on Systems, Man, and Cybernetics
   \textbf{SMC-15}(1),  116--132 (1985). \doi{10.1109/TSMC.1985.6313399}
-
-\bibitem{wilcoxon1945individual}
-Wilcoxon, F.: Individual comparisons by ranking methods. Biometrics Bulletin
-  \textbf{1}(6),  80--83 (1945). \doi{10.2307/3001968}
-
-\bibitem{zadeh1965fuzzy}
-Zadeh, L.A.: Fuzzy sets. Information and Control  \textbf{8}(3),  338--353
-  (1965). \doi{10.1016/S0019-9958(65)90241-X}
 
 \end{thebibliography}

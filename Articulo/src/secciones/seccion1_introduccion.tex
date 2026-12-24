@@ -4,41 +4,46 @@
 \section{Introducción}
 \label{sec:introduccion}
 
-La selección del cultivo adecuado para una parcela depende de variables
-edafoclimáticas complejas. Aunque el aprendizaje automático logra alta
-precisión predictiva, la mayoría de los modelos operan como cajas negras sin
-justificar su decisión~\cite{cropdataset}. Para un agrónomo no basta conocer
-\emph{qué} cultivo se sugiere, sino \emph{por qué} y bajo qué umbrales físicos,
-una opacidad que frena su adopción en campo.
+Elegir el cultivo adecuado para una parcela exige combinar información de suelo
+y clima. Aunque el aprendizaje automático alcanza gran exactitud, la mayoría
+de los modelos operan como cajas negras que no justifican sus decisiones. Para
+un agrónomo no basta saber \emph{qué} cultivo se recomienda; necesita entender
+\emph{por qué} y bajo qué rangos físicos, algo indispensable para confiar en la
+herramienta en campo: en la práctica, un modelo que acierte cerca de $97.6$\,\%
+y explique su decisión en lenguaje físico suele ser más útil que una caja negra
+con $99$\,\%.
 
-La \emph{computación flexible} equilibra precisión y explicabilidad integrando
-redes neuronales artificiales (ANN), sistemas difusos con reglas lingüísticas
-\emph{SI--ENTONCES}~\cite{zadeh1965fuzzy,takagi1985fuzzy} y algoritmos
-genéticos (AG)~\cite{gad2024pygad}. En particular, ANFIS
-(\emph{Adaptive-Network-based Fuzzy Inference System}) combina reglas legibles
-con aprendizaje híbrido~\cite{jang1993anfis}.
+La \emph{computación flexible} une precisión y legibilidad al combinar redes
+neuronales artificiales (ANN), sistemas difusos con reglas
+\emph{SI--ENTONCES}~\cite{takagi1985fuzzy} y algoritmos genéticos
+(AG)~\cite{gad2024pygad}. En esta familia destaca ANFIS
+(\emph{Adaptive-Network-based Fuzzy Inference System}), que traduce reglas
+lingüísticas en una red entrenable~\cite{jang1993anfis}.
 
-Este trabajo evalúa un sistema neuro-difuso evolutivo (ANFIS + PyGAD) para
-recomendar veintidós cultivos a partir de siete variables físicas en el
-\emph{Crop Recommendation Dataset}~\cite{cropdataset} (2\,200 parcelas). Se
-comparan dieciséis modelos ---incluido Random Forest
-(RF)~\cite{breiman2001randomforest}--- bajo validación cruzada K-Fold
-estratificada ($5$ folds $\times$ $5$ semillas; $n=25$ bloques), aislando el
-conjunto de prueba y tomando como criterio operativo de poda alcanzar
-$\ge 40$\,\% de reducción de reglas con $<2$\,\% de caída en Macro F1 frente
-a ANFIS sin GA. Las contribuciones principales son:
-\begin{itemize}
-    \item Un esquema ANFIS + PyGAD con cromosoma de tres bloques y aptitud
-          multiobjetivo penalizada por cobertura de clase.
-    \item Una comparativa de 16 modelos con $\kappa$ de Cohen, MCC,
-          parsimonia, latencia y memoria bajo un protocolo sin fuga de datos.
-    \item Un análisis XAI con ablación \emph{leave-one-rule-out}, importancia
-          de permutación, reglas legibles y auditoría de confusiones.
-    \item Un barrido de Pareto y pruebas no paramétricas (Friedman y Wilcoxon
-          con corrección de Holm--Bonferroni).
+En este artículo evaluamos un sistema neuro-difuso evolutivo (ANFIS + PyGAD)
+para recomendar veintidós cultivos a partir de siete variables físicas en el
+\emph{Crop Recommendation Dataset}~\cite{cropdataset} (2\,200 parcelas).
+Comparamos dieciséis modelos ---incluido Random Forest
+(RF)~\cite{breiman2001randomforest}--- con validación cruzada K-Fold
+estratificada (cinco divisiones por cinco semillas), aislando la prueba para
+evitar sesgos. Como criterio práctico de poda, buscamos reducir al menos
+$40$\,\% de las reglas con menos de $2$\,\% de caída en Macro F1 respecto a
+ANFIS sin AG. Nuestras contribuciones son:
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}
+    \item Un esquema ANFIS + PyGAD con cromosoma de tres bloques y función de
+          aptitud que premia precisión, pocas reglas y cobertura de todos los
+          cultivos.
+    \item Una comparativa uniforme de 16 modelos con $\kappa$ de Cohen, MCC
+          (medidas que confirman el acierto más allá del azar), tamaño, tiempo
+          de respuesta y memoria.
+    \item Un análisis de explicabilidad (XAI) con ablación (apagar una regla a
+          la vez), importancia por permutación (desordenar cada variable),
+          reglas en unidades físicas y revisión de errores.
+    \item Un barrido multiobjetivo de Pareto y pruebas estadísticas no
+          paramétricas (Friedman y Wilcoxon con ajuste de Holm--Bonferroni).
 \end{itemize}
-La Sección~\ref{sec:relacionado} revisa trabajos previos; la
-Sección~\ref{sec:metodologia} detalla datos y método; la
-Sección~\ref{sec:resultados} expone resultados; la Sección~\ref{sec:discusion}
-discute los hallazgos y limitaciones; y la Sección~\ref{sec:conclusiones}
-concluye.
+El resto del trabajo se organiza así: la Sección~\ref{sec:relacionado} revisa
+antecedentes; la Sección~\ref{sec:metodologia} explica datos y método; la
+Sección~\ref{sec:resultados} presenta resultados; la
+Sección~\ref{sec:discusion} discute hallazgos y límites; y la
+Sección~\ref{sec:conclusiones} resume las conclusiones.
